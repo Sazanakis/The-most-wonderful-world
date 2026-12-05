@@ -1,0 +1,1151 @@
+/* ============================================================
+   ГАРЕМ КАТЕРИНЫ — стили v6.0
+   Соответствует harem.js v6.0 / harem.html (иерархия + расписание
+   + раздел отношений). Персонал — harem-staff.js v2.0.
+   ============================================================ */
+
+/* ---------- 1. СТРАНИЦА ---------- */
+.harem-page { padding: 10px 0 40px; }
+
+/* ---------- 2. ВЕРХНЯЯ ПАНЕЛЬ ---------- */
+.harem-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 22px 28px;
+  background: linear-gradient(135deg, #1a0a10 0%, #2a0710 50%, #1a0a10 100%);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 14px;
+  margin-bottom: 20px;
+  box-shadow: inset 0 0 60px rgba(107, 20, 33, 0.3), 0 10px 40px rgba(0,0,0,0.7);
+  position: relative;
+  overflow: hidden;
+}
+.harem-top-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 30%, rgba(255, 77, 77, 0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(212, 175, 55, 0.08) 0%, transparent 50%);
+  pointer-events: none;
+}
+.harem-top-title { position: relative; z-index: 1; }
+.harem-top-title h1 {
+  font-family: 'Cinzel', serif;
+  color: #ffd966;
+  font-size: 2rem;
+  margin: 0 0 4px 0;
+  text-shadow: 0 0 20px rgba(255, 217, 102, 0.4);
+  letter-spacing: 0.05em;
+}
+.harem-subtitle {
+  color: #b8943a;
+  font-style: italic;
+  margin: 0;
+  font-size: 0.9rem;
+}
+.harem-top-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- 3. КНОПКИ ---------- */
+.harem-btn {
+  background: linear-gradient(135deg, #4a0e1e 0%, #6b1421 100%);
+  border: 1px solid #b8943a;
+  color: #ffd966;
+  padding: 10px 20px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.25s;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+.harem-btn:hover {
+  background: linear-gradient(135deg, #6b1421 0%, #8b1a2a 100%);
+  border-color: #ffd966;
+  box-shadow: 0 0 18px rgba(255, 217, 102, 0.3);
+  transform: translateY(-2px);
+}
+.harem-btn.active {
+  background: linear-gradient(135deg, #b8860b 0%, #ffd966 100%);
+  color: #1a0a10;
+  border-color: #ffd966;
+  box-shadow: 0 0 20px rgba(255, 217, 102, 0.5);
+}
+a.harem-btn { text-decoration: none; display: inline-block; }
+
+.harem-btn-small {
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid #b8943a;
+  color: #ffd966;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.harem-btn-small:hover {
+  background: #b8943a;
+  color: #1a0a10;
+  box-shadow: 0 0 12px rgba(255, 217, 102, 0.4);
+}
+.harem-btn-small.danger {
+  background: rgba(122, 42, 42, 0.4);
+  border-color: #ff6b6b;
+  color: #ffaaaa;
+}
+.harem-btn-small.danger:hover { background: #7a2a2a; color: #fff; }
+
+.harem-btn:focus-visible,
+.harem-btn-small:focus-visible {
+  outline: 2px solid #ffd966;
+  outline-offset: 2px;
+}
+
+/* ---------- 5. РАСПИСАНИЕ ВИЗИТОВ ---------- */
+.harem-schedule-section {
+  background: linear-gradient(135deg, #1a0a10 0%, #2a0710 50%, #1a0a10 100%);
+  border: 1px solid rgba(255, 107, 157, 0.4);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: inset 0 0 60px rgba(255, 107, 157, 0.08), 0 10px 40px rgba(0,0,0,0.7);
+}
+.schedule-grid,
+.schedule-grid-inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.schedule-day-card {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.schedule-day-card:hover {
+  border-color: #ffd966;
+  box-shadow: 0 0 20px rgba(255, 217, 102, 0.15);
+}
+.schedule-day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+.schedule-day-name {
+  color: #ffd966;
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.schedule-day-count { color: #8a7a5a; font-size: 0.75rem; }
+.schedule-day-members {
+  min-height: 50px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.schedule-empty {
+  color: #5a4a3a;
+  font-style: italic;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 8px;
+}
+.schedule-member-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: rgba(255, 107, 157, 0.1);
+  border: 1px solid rgba(255, 107, 157, 0.3);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #ff6b9d;
+  font-weight: 700;
+}
+.schedule-remove-btn {
+  background: rgba(122, 42, 42, 0.6);
+  border: 1px solid #ff6b6b;
+  color: #fff;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.65rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.schedule-remove-btn:hover { background: #7a2a2a; transform: scale(1.1); }
+.schedule-add-btn {
+  background: linear-gradient(135deg, #4a0e1e 0%, #6b1421 100%);
+  border: 1px solid #b8943a;
+  color: #ffd966;
+  padding: 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Cinzel', serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.25s;
+}
+.schedule-add-btn:hover {
+  border-color: #ffd966;
+  box-shadow: 0 0 12px rgba(255, 217, 102, 0.3);
+}
+.schedule-hint {
+  margin-top: 14px;
+  padding: 12px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  color: #d4c9b8;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+/* Список выбора дам в модалке расписания */
+.schedule-pick-list {
+  max-height: 380px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px;
+}
+.schedule-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.schedule-pick-row:hover { border-color: #ffd966; }
+.schedule-pick-row input[type="checkbox"] {
+  accent-color: #ffd966;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* ---------- 6. КОНТЕЙНЕР ГАРЕМА ---------- */
+.harem-container {
+  position: relative;
+  background: linear-gradient(135deg, #0a0508 0%, #1a0a10 40%, #0a0508 100%);
+  border: 1px solid rgba(107, 20, 33, 0.5);
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: inset 0 0 80px rgba(107, 20, 33, 0.3), 0 10px 40px rgba(0,0,0,0.7);
+}
+
+/* ---------- 7. СЕКЦИИ ИЕРАРХИИ ---------- */
+.harem-tier { margin-bottom: 28px; position: relative; z-index: 2; }
+.harem-tier:last-child { margin-bottom: 0; }
+.harem-tier-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  user-select: none;
+}
+.harem-tier-header:hover .harem-toggle-icon { color: #ffd966; }
+.harem-tier-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.25rem;
+  margin: 0;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.harem-tier-title.tier-favorite { color: #ff4d4d; text-shadow: 0 0 15px rgba(255,77,77,0.5); }
+.harem-tier-title.tier-blessed  { color: #ffd966; text-shadow: 0 0 15px rgba(255,217,102,0.4); }
+.harem-tier-title.tier-future   { color: #d4c9b8; text-shadow: 0 0 10px rgba(212,201,184,0.3); }
+.harem-tier-count {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  color: #ffd966;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.harem-toggle-icon {
+  color: #b8943a;
+  font-size: 0.9rem;
+  margin-left: auto;
+  transition: color 0.2s;
+}
+.harem-tier-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+/* ---------- 8. КАРТОЧКА ДАМЫ (горизонтальная) ---------- */
+.harem-card {
+  background: linear-gradient(135deg, #2a0710 0%, #0f0409 100%);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s, box-shadow 0.3s;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-width: 320px;
+  flex: 1 1 320px;
+  max-width: 500px;
+}
+.harem-card:hover {
+  transform: translateY(-4px);
+  border-color: #ffd966;
+  box-shadow: 0 12px 30px rgba(212, 175, 55, 0.25);
+}
+/* Фаворитка — на всю ширину и крупнее */
+.harem-tier[data-tier="favorite"] .harem-card {
+  flex: 1 1 100%;
+  max-width: 100%;
+  min-width: 100%;
+  border-color: rgba(255, 77, 77, 0.5);
+  box-shadow: 0 8px 30px rgba(255,77,77,0.2), inset 0 0 40px rgba(255,77,77,0.05);
+}
+.harem-tier[data-tier="favorite"] .harem-card:hover {
+  box-shadow: 0 12px 40px rgba(255,77,77,0.4);
+}
+.harem-card-avatar {
+  flex: 0 0 140px;
+  width: 140px;
+  position: relative;
+  background: linear-gradient(135deg, #1a0a10, #0a0508);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.harem-tier[data-tier="favorite"] .harem-card-avatar { flex: 0 0 200px; width: 200px; }
+.harem-card-avatar img {
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+  object-fit: cover;
+  filter: brightness(0.95) saturate(1.1);
+  transition: filter 0.3s;
+}
+.harem-tier[data-tier="favorite"] .harem-card-avatar img { min-height: 200px; }
+.harem-card:hover .harem-card-avatar img { filter: brightness(1.05) saturate(1.2); }
+.avatar-placeholder { font-size: 4rem; color: #d4af37; opacity: 0.6; }
+.harem-tier[data-tier="favorite"] .avatar-placeholder { font-size: 5.5rem; }
+
+.harem-card-info {
+  flex: 1;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  background: rgba(0,0,0,0.3);
+}
+.harem-card-name {
+  color: #ffd966;
+  font-family: 'Cinzel', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0;
+  text-shadow: 0 0 10px rgba(255,217,102,0.3);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.harem-tier[data-tier="favorite"] .harem-card-name { font-size: 1.6rem; }
+.harem-card-race { color: #b8943a; font-size: 0.8rem; font-style: italic; margin: 0; }
+.harem-card-desc {
+  color: #a89880;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Бейджи */
+.harem-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+.harem-badge.pregnant {
+  background: rgba(122, 42, 42, 0.9);
+  color: #fff;
+  border-color: #ff6b6b;
+  animation: haremPulse 2s infinite;
+}
+.harem-badge.children {
+  background: rgba(139, 195, 74, 0.2);
+  color: #8bc34a;
+  border-color: rgba(139, 195, 74, 0.5);
+}
+@keyframes haremPulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(255,107,107,0.4); }
+  50%      { box-shadow: 0 0 14px rgba(255,107,107,0.9); }
+}
+
+/* Мини-бары */
+.harem-card-bars { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+.harem-bar-row { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; }
+.harem-bar-label { width: 20px; text-align: center; flex-shrink: 0; }
+.harem-bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.harem-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+.harem-bar-fill.affection {
+  background: linear-gradient(90deg, #7a2a2a, #ff6b6b);
+  box-shadow: 0 0 6px rgba(255,107,107,0.5);
+}
+.harem-bar-fill.satisfaction {
+  background: linear-gradient(90deg, #4caf50, #8bc34a);
+  box-shadow: 0 0 6px rgba(139,195,74,0.5);
+}
+.harem-bar-value {
+  width: 36px;
+  text-align: right;
+  color: #d4c9b8;
+  font-weight: 700;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* Футер карточки */
+.harem-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(212, 175, 55, 0.2);
+  font-size: 0.75rem;
+  color: #8a7a5a;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.harem-card-footer .upkeep { color: #ffd966; font-weight: 700; }
+
+/* Пустая ячейка (не кликабельна — дамы добавляются через код/импорт) */
+.harem-empty-slot {
+  flex: 1 1 320px;
+  min-width: 320px;
+  min-height: 140px;
+  border: 2px dashed rgba(212, 175, 55, 0.2);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #5a4a3a;
+  background: rgba(0,0,0,0.15);
+}
+.harem-empty-slot .plus-icon { font-size: 2.2rem; line-height: 1; }
+.harem-empty-slot .slot-label { font-size: 0.85rem; font-style: italic; }
+
+/* ---------- 9. КОМПАКТНЫЙ РЕЖИМ (body.harem-compact) ---------- */
+body.harem-compact .harem-card { min-width: 260px; flex: 1 1 260px; max-width: 380px; }
+body.harem-compact .harem-card-avatar { flex: 0 0 90px; width: 90px; }
+body.harem-compact .harem-card-avatar img { min-height: 110px; }
+body.harem-compact .harem-card-desc { display: none; }
+body.harem-compact .harem-card-name { font-size: 1rem; }
+body.harem-compact .harem-card-info { padding: 10px 12px; gap: 5px; }
+body.harem-compact .harem-tier[data-tier="favorite"] .harem-card { min-width: 100%; max-width: 100%; }
+body.harem-compact .harem-tier[data-tier="favorite"] .harem-card-avatar { flex: 0 0 130px; width: 130px; }
+body.harem-compact .harem-tier[data-tier="favorite"] .harem-card-name { font-size: 1.2rem; }
+
+/* ---------- 10. МОДАЛКИ ---------- */
+.harem-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 2, 4, 0.92);
+  backdrop-filter: blur(6px);
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  animation: modalFadeIn 0.25s ease;
+}
+@keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.harem-modal-content {
+  background: linear-gradient(135deg, #1a0a10 0%, #0a0508 100%);
+  border: 2px solid #b8943a;
+  border-radius: 14px;
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.95), inset 0 0 60px rgba(107,20,33,0.3);
+}
+.harem-modal-content h2 {
+  font-family: 'Cinzel', serif;
+  color: #ffd966;
+  margin: 0 0 8px 0;
+}
+.harem-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: rgba(122, 42, 42, 0.8);
+  border: 1px solid #ff6b6b;
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  z-index: 3;
+  transition: all 0.2s;
+}
+.harem-modal-close:hover { background: #7a2a2a; transform: rotate(90deg); }
+
+.harem-modal-header {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+  align-items: center;
+}
+.harem-modal-image { flex: 0 0 180px; }
+.harem-modal-image img {
+  width: 100%;
+  border-radius: 10px;
+  border: 2px solid #b8943a;
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.3);
+}
+.img-placeholder {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(135deg, #2a0710, #0a0508);
+  border-radius: 10px;
+  border: 2px solid #b8943a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #d4af37;
+  font-size: 5rem;
+}
+.harem-modal-title-block { flex: 1; min-width: 0; }
+.harem-modal-title-block h2 { font-size: 2rem; text-shadow: 0 0 15px rgba(255,217,102,0.4); }
+.modal-subtitle { color: #b8943a; font-style: italic; font-size: 0.95rem; margin-bottom: 10px; }
+.modal-desc { color: #d4c9b8; font-size: 0.92rem; line-height: 1.5; margin: 0; }
+
+.harem-modal-section { margin-bottom: 22px; }
+.harem-modal-section h3 {
+  font-family: 'Cinzel', serif;
+  color: #ffd966;
+  font-size: 1.05rem;
+  margin: 0 0 12px 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ---------- 11. ПОЛЯ РЕДАКТИРОВАНИЯ ---------- */
+.harem-field { margin-bottom: 14px; }
+.harem-field-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  color: #d4c9b8;
+  font-size: 0.88rem;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.harem-field-label .field-value {
+  color: #ffd966;
+  font-weight: 700;
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+}
+.harem-field-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.harem-field input[type="range"],
+.harem-rel-control input[type="range"] {
+  flex: 1;
+  min-width: 120px;
+  height: 6px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 3px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.harem-field input[type="range"]::-webkit-slider-thumb,
+.harem-rel-control input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffd966;
+  cursor: pointer;
+  border: 2px solid #b8860b;
+  box-shadow: 0 0 8px rgba(255,217,102,0.5);
+}
+.harem-field input[type="range"]::-moz-range-thumb,
+.harem-rel-control input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffd966;
+  cursor: pointer;
+  border: 2px solid #b8860b;
+}
+.harem-field input[type="range"].affection-range::-webkit-slider-thumb {
+  background: #ff6b6b;
+  border-color: #7a2a2a;
+  box-shadow: 0 0 8px rgba(255,107,107,0.5);
+}
+.harem-field input[type="range"].satisfaction-range::-webkit-slider-thumb {
+  background: #8bc34a;
+  border-color: #4caf50;
+  box-shadow: 0 0 8px rgba(139,195,74,0.5);
+}
+.harem-rel-control input[type="range"]::-webkit-slider-thumb {
+  background: #b8943a;
+  border-color: #6b5420;
+}
+.harem-field input[type="number"] {
+  width: 90px;
+  background: #2a2418;
+  border: 1px solid #b8943a;
+  color: #f0e6d0;
+  padding: 5px 8px;
+  font-family: 'Cinzel', serif;
+  border-radius: 4px;
+  text-align: center;
+}
+.harem-field input[type="number"]:focus {
+  outline: none;
+  border-color: #ffd966;
+  box-shadow: 0 0 8px rgba(255,217,102,0.3);
+}
+
+/* ---------- 12. ВЗАИМООТНОШЕНИЯ ---------- */
+.harem-relationships-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 10px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 8px;
+}
+.harem-rel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(26, 10, 16, 0.6);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+.harem-rel-row:hover {
+  border-color: rgba(212, 175, 55, 0.4);
+  background: rgba(26, 10, 16, 0.9);
+}
+.harem-rel-info { flex: 1; min-width: 0; }
+.harem-rel-name { color: #ffd966; font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+.harem-rel-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  display: inline-block;
+}
+.harem-rel-status.lovestruck { background: rgba(255,77,77,0.2);  color: #ff4d4d; border: 1px solid rgba(255,77,77,0.5); }
+.harem-rel-status.friend     { background: rgba(139,195,74,0.2); color: #8bc34a; border: 1px solid rgba(139,195,74,0.5); }
+.harem-rel-status.sympathy   { background: rgba(184,148,58,0.2); color: #b8943a; border: 1px solid rgba(184,148,58,0.5); }
+.harem-rel-status.neutral    { background: rgba(138,122,90,0.2); color: #8a7a5a; border: 1px solid rgba(138,122,90,0.5); }
+.harem-rel-status.dislike    { background: rgba(255,152,0,0.2);  color: #ff9800; border: 1px solid rgba(255,152,0,0.5); }
+.harem-rel-status.hate       { background: rgba(244,67,54,0.2);  color: #f44336; border: 1px solid rgba(244,67,54,0.5); }
+.harem-rel-control { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px; }
+.harem-rel-control .rel-value {
+  width: 44px;
+  text-align: center;
+  color: #ffd966;
+  font-weight: 700;
+  font-family: 'Cinzel', serif;
+}
+
+/* ---------- 13. СТАТУС И ЖИЛЬЁ ---------- */
+.harem-status-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.harem-housing-options { display: flex; flex-direction: column; gap: 8px; }
+.harem-housing-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.harem-housing-option:hover { border-color: #ffd966; background: rgba(212,175,55,0.08); }
+.harem-housing-option input[type="radio"] { accent-color: #ffd966; width: 16px; height: 16px; cursor: pointer; }
+.harem-housing-option.selected {
+  border-color: #ffd966;
+  background: rgba(212, 175, 55, 0.12);
+  box-shadow: 0 0 12px rgba(255,217,102,0.2);
+}
+.harem-housing-option .housing-name { color: #ffd966; font-weight: 700; font-size: 0.9rem; }
+
+/* ---------- 14. ПОДРАЗДЕЛ ГАРЕМА НА elfheim.html ---------- */
+.harem-subsection h3 { letter-spacing: 0.05em; }
+.harem-subsection .harem-btn { padding: 8px 16px; font-size: 0.78rem; }
+
+/* Ссылка «Гарем» в левом меню фракции */
+.faction-sidebar .harem-link-btn {
+  background: linear-gradient(180deg, rgba(74,14,30,0.9), rgba(42,7,16,0.9)) !important;
+  border-color: rgba(255, 77, 77, 0.5) !important;
+  border-left: 3px solid rgba(255, 77, 77, 0.6) !important;
+  color: #ffaaaa !important;
+  text-decoration: none !important;
+  transition: all 0.22s ease;
+}
+.faction-sidebar .harem-link-btn:hover {
+  background: linear-gradient(180deg, rgba(107,20,33,0.95), rgba(60,10,20,0.95)) !important;
+  border-color: #ff4d4d !important;
+  color: #ffd966 !important;
+  transform: translateX(3px);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5), 0 0 18px rgba(255,77,77,0.2);
+}
+
+/* ---------- 15. СКРОЛЛБАРЫ ВНУТРИ ГАРЕМА ---------- */
+.harem-modal-content::-webkit-scrollbar,
+.harem-relationships-list::-webkit-scrollbar,
+.schedule-pick-list::-webkit-scrollbar { width: 8px; }
+.harem-modal-content::-webkit-scrollbar-track,
+.harem-relationships-list::-webkit-scrollbar-track,
+.schedule-pick-list::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+.harem-modal-content::-webkit-scrollbar-thumb,
+.harem-relationships-list::-webkit-scrollbar-thumb,
+.schedule-pick-list::-webkit-scrollbar-thumb {
+  background: #7a5f3a;
+  border-radius: 4px;
+  border: 1px solid #b8943a;
+}
+
+/* ---------- 16. АДАПТИВ ---------- */
+@media (max-width: 780px) {
+  .harem-top-bar { flex-direction: column; align-items: stretch; }
+  .harem-top-stats { justify-content: center; }
+  .harem-card { flex-direction: column; min-width: 100%; max-width: 100%; }
+  .harem-card-avatar { flex: 0 0 auto; width: 100%; height: 200px; }
+  .harem-card-avatar img { min-height: 200px; }
+  .harem-tier[data-tier="favorite"] .harem-card-avatar { width: 100%; height: 260px; }
+  .harem-empty-slot { min-width: 100%; }
+  .harem-modal-header { flex-direction: column; align-items: center; text-align: center; }
+  .harem-modal-image { flex: 0 0 auto; max-width: 180px; }
+  .harem-rel-row { flex-direction: column; align-items: stretch; }
+  .harem-rel-control { min-width: 0; }
+  .harem-container { padding: 16px; }
+}
+
+/* ---------- 17. ДОСТУПНОСТЬ ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .harem-card, .harem-btn, .harem-btn-small, .schedule-day-card { transition: none; }
+  .harem-badge.pregnant { animation: none; }
+  .harem-modal-overlay { animation: none; }
+}
+/* === ПЕРСОНАЛ ГАРЕМА === */
+.harem-staff-section{background:linear-gradient(135deg,#0a0f1a,#101a2a 50%,#0a0f1a);border:1px solid rgba(106,176,255,.4);border-radius:14px;padding:20px;margin-top:24px;}
+.staff-group{margin-bottom:18px;}
+.staff-group:last-child{margin-bottom:0;}
+.staff-group-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(106,176,255,.25);}
+.staff-group-head h3{margin:0;color:#cfc294;font-family:'Cinzel',serif;font-size:.95rem;letter-spacing:.05em;}
+.staff-group-cost{color:#ffd966;font-weight:700;font-size:.85rem;}
+.staff-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;}
+.staff-card{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.4);border:1px solid rgba(160,120,80,.35);border-radius:10px;padding:10px 12px;}
+.staff-icon{width:48px;height:48px;flex-shrink:0;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 40% 35%,#3a2f22,#1a1612);border:1px solid rgba(212,175,55,.4);display:flex;align-items:center;justify-content:center;}
+.staff-icon img{width:100%;height:100%;object-fit:contain;}
+.staff-icon-ph{font-size:1.4rem;color:#d4af37;}
+.staff-info{flex:1;min-width:0;}
+.staff-name{color:#ffd966;font-weight:700;font-size:.92rem;display:flex;align-items:center;gap:6px;}
+.staff-race{color:#8a7a5a;font-size:.75rem;font-style:italic;}
+.staff-gender{font-size:.7rem;padding:1px 6px;border-radius:8px;font-weight:700;}
+.staff-gender.male{background:rgba(74,144,217,.2);color:#6ab0ff;border:1px solid rgba(74,144,217,.5);}
+.staff-gender.female{background:rgba(217,74,144,.2);color:#ff8ab8;border:1px solid rgba(217,74,144,.5);}
+.staff-salary{color:#ffd966;font-family:'Cinzel',serif;font-weight:700;font-size:.85rem;white-space:nowrap;}
+.staff-actions{display:flex;gap:4px;}
+.staff-actions button{width:26px;height:26px;padding:0;border-radius:6px;background:rgba(0,0,0,.35);border:1px solid rgba(160,120,80,.4);color:#d4c9b8;cursor:pointer;font-size:.7rem;}
+.staff-actions button:hover{border-color:#d4af37;background:rgba(180,140,80,.2);}
+.staff-empty{border:2px dashed rgba(106,176,255,.3);background:rgba(0,0,0,.2);border-radius:10px;padding:18px;color:#8a7a5a;cursor:pointer;font-family:'Cinzel',serif;font-size:.82rem;transition:all .2s;}
+.staff-empty:hover{border-color:#6ab0ff;color:#6ab0ff;background:rgba(106,176,255,.08);}
+.staff-form{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.staff-form-row{display:flex;align-items:center;gap:10px;}
+.staff-form-row>span{flex:0 0 160px;color:#d4c9b8;font-size:.85rem;}
+.staff-form-row input{flex:1;background:#2a2418;border:1px solid #b8943a;color:#f0e6d0;padding:6px 8px;border-radius:4px;font-family:inherit;}
+.staff-form-label{color:#8a7a5a;font-size:.8rem;margin-top:4px;}
+.staff-icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;}
+.staff-icon-opt{width:56px;height:56px;padding:2px;background:rgba(0,0,0,.4);border:2px solid rgba(160,120,80,.3);border-radius:8px;cursor:pointer;}
+.staff-icon-opt img{width:100%;height:100%;object-fit:contain;}
+.staff-icon-opt.selected{border-color:#ffd966;box-shadow:0 0 12px rgba(255,217,102,.4);}
+@media (max-width:780px){ .staff-form-row{flex-direction:column;align-items:stretch;} .staff-form-row>span{flex:none;} }
+/* =========================================
+   РАЗДЕЛ ОТНОШЕНИЙ (v6.0)
+   ========================================= */
+
+.relations-view {
+  background: linear-gradient(135deg, #0a0508 0%, #1a0a10 40%, #0a0508 100%);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: inset 0 0 60px rgba(107, 20, 33, 0.3), 0 10px 40px rgba(0,0,0,0.7);
+}
+
+.relations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+  flex-wrap: wrap;
+}
+
+.relations-header h2 {
+  font-family: 'Cinzel', serif;
+  color: #ffd966;
+  font-size: 1.3rem;
+  margin: 0;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 15px rgba(255,217,102,0.3);
+}
+
+/* Полоса выбора дамы */
+.relations-picker {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 12px 4px;
+  margin-bottom: 20px;
+  border-bottom: 1px dashed rgba(212, 175, 55, 0.2);
+  scrollbar-width: thin;
+}
+.relations-picker::-webkit-scrollbar { height: 6px; }
+.relations-picker::-webkit-scrollbar-thumb { background: #7a5f3a; border-radius: 3px; }
+
+.rel-picker-btn {
+  flex: 0 0 auto;
+  width: 80px;
+  background: rgba(0,0,0,0.4);
+  border: 2px solid rgba(212, 175, 55, 0.25);
+  border-radius: 10px;
+  padding: 6px 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #d4c9b8;
+  font-family: 'Cinzel', serif;
+}
+.rel-picker-btn:hover {
+  border-color: #ffd966;
+  transform: translateY(-2px);
+}
+.rel-picker-btn.active {
+  border-color: #ffd966;
+  background: rgba(255, 217, 102, 0.12);
+  box-shadow: 0 0 15px rgba(255, 217, 102, 0.4);
+}
+.rel-picker-btn img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(212, 175, 55, 0.4);
+}
+.rel-picker-btn.active img { border-color: #ffd966; }
+.rel-picker-ph {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2a0710, #0a0508);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  border: 2px solid rgba(212, 175, 55, 0.4);
+}
+.rel-picker-name {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 76px;
+}
+
+/* Основная область */
+.relations-main { }
+.rel-main-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Карточка выбранной дамы (слева) */
+.rel-target-card {
+  background: linear-gradient(160deg, #2a0710 0%, #0f0409 100%);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  position: sticky;
+  top: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+.rel-target-avatar {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #1a0a10, #0a0508);
+  border: 2px solid #b8943a;
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.3);
+}
+.rel-target-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.rel-target-ph {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5rem;
+  color: #d4af37;
+}
+.rel-target-card h2 {
+  font-family: 'Cinzel', serif;
+  color: #ffd966;
+  font-size: 1.4rem;
+  margin: 0 0 6px 0;
+  text-shadow: 0 0 12px rgba(255,217,102,0.4);
+}
+.rel-target-race {
+  color: #b8943a;
+  font-style: italic;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.rel-target-status {
+  font-size: 0.75rem;
+  color: #ffd966;
+  padding: 3px 10px;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 12px;
+  display: inline-block;
+  margin-bottom: 14px;
+}
+.rel-target-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(212, 175, 55, 0.25);
+}
+.rel-target-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+.rel-target-bar span { width: 20px; text-align: center; }
+.rel-target-bar .bar {
+  flex: 1;
+  height: 8px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.rel-target-bar .fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+.rel-target-bar .fill.aff { background: linear-gradient(90deg, #7a2a2a, #ff6b6b); box-shadow: 0 0 6px rgba(255,107,107,0.5); }
+.rel-target-bar .fill.sat { background: linear-gradient(90deg, #4caf50, #8bc34a); box-shadow: 0 0 6px rgba(139,195,74,0.5); }
+.rel-target-bar b { color: #ffd966; font-family: 'Cinzel', serif; width: 32px; text-align: right; }
+
+/* Список отношений (справа) */
+.rel-list {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 12px;
+  padding: 20px;
+}
+.rel-list h3 {
+  font-family: 'Cinzel', serif;
+  color: #ffd966;
+  font-size: 1rem;
+  margin: 0 0 16px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.rel-item {
+  padding: 12px 14px;
+  background: rgba(26, 10, 16, 0.6);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  transition: border-color 0.2s;
+}
+.rel-item:hover { border-color: rgba(212, 175, 55, 0.4); }
+.rel-item:last-child { margin-bottom: 0; }
+
+.rel-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.rel-item-name {
+  color: #ffd966;
+  font-weight: 700;
+  font-size: 0.95rem;
+  font-family: 'Cinzel', serif;
+}
+.rel-item-status {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 10px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+.rel-item-status.lovestruck { background: rgba(255,77,77,0.2);  color: #ff4d4d; border-color: rgba(255,77,77,0.5); }
+.rel-item-status.friend     { background: rgba(139,195,74,0.2); color: #8bc34a; border-color: rgba(139,195,74,0.5); }
+.rel-item-status.sympathy   { background: rgba(232,195,74,0.2); color: #e8c34a; border-color: rgba(232,195,74,0.5); }
+.rel-item-status.neutral    { background: rgba(138,122,90,0.2); color: #8a7a5a; border-color: rgba(138,122,90,0.5); }
+.rel-item-status.dislike    { background: rgba(255,152,0,0.2);  color: #ff9800; border-color: rgba(255,152,0,0.5); }
+.rel-item-status.hate       { background: rgba(244,67,54,0.2);  color: #f44336; border-color: rgba(244,67,54,0.5); }
+
+.rel-item-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rel-item-slider input[type="range"] {
+  flex: 1;
+  height: 6px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 3px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.rel-item-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffd966;
+  cursor: pointer;
+  border: 2px solid #b8860b;
+  box-shadow: 0 0 8px rgba(255,217,102,0.5);
+}
+.rel-item-slider input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffd966;
+  cursor: pointer;
+  border: 2px solid #b8860b;
+}
+.rel-item-value {
+  width: 44px;
+  text-align: center;
+  color: #ffd966;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Адаптив */
+@media (max-width: 780px) {
+  .rel-main-layout { grid-template-columns: 1fr; gap: 16px; }
+  .rel-target-card { position: static; max-width: 280px; margin: 0 auto; }
+  .relations-view { padding: 16px; }
+}
