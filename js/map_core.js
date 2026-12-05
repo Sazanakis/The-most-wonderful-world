@@ -208,6 +208,7 @@ function getFactionData(factionId) {
 		'order_ellada': 'ellada',
 		'udel_gvidon': 'gvidon',
 		'udel_holmgard': 'holmgard',
+		'county_valdgreave': 'valdgreave',
     };
     const suffix = suffixMap[factionId];
     if (suffix === undefined) return null;
@@ -242,6 +243,7 @@ function saveFactionData(factionId, data) {
 		'order_ellada': 'ellada',
 		'udel_gvidon': 'gvidon',
 		'udel_holmgard': 'holmgard',
+		'county_valdgreave': 'valdgreave',
     };
     const suffix = suffixMap[factionId];
     if (suffix === undefined) return false;
@@ -416,6 +418,7 @@ function updateSettlementInStorage(settlementId, newData) {
             'order_varsiltaers': 'varsiltaers', 'principality_lorein': 'lorein',
 			'county_mensen': 'mensen', 'principality_batavia': 'batavia',
 			'order_ellada': 'ellada', 'udel_gvidon': 'gvidon', 'udel_holmgard': 'holmgard',
+			'county_valdgreave': 'valdgreave',
         };
         const suffix = suffixMap[currentData.ownerFaction];
         if (suffix !== undefined) {
@@ -1048,6 +1051,7 @@ function loadAllFactionsProvinceData() {
         'varsiltaers': 'order_varsiltaers', 'lorein': 'principality_lorein',
         'mensen': 'county_mensen', 'principality_batavia': 'batavia',
 		'order_ellada': 'ellada', 'udel_gvidon': 'gvidon', 'udel_holmgard': 'holmgard',
+		'county_valdgreave': 'valdgreave',
     };
 
     // 2. Проходим по всем ключам и собираем данные — КАК В ОРИГИНАЛЕ

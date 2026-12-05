@@ -3,7 +3,7 @@
 // Функции для работы с населением (расы, призыв, налоги, демография)
 // ВЕРСИЯ 6.1 — ЕДИНАЯ КАЗНА (СИНХРОНИЗИРОВАНА С BUILDINGS.JS 5.4)
 // ============================================================================
-/* ===== загружено на гитхаб 26.09.26
+/* ===== загружено на гитхаб 16.10.2026
 // ========== 1. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
 
 /**
@@ -976,17 +976,24 @@ function applyDemography() {
         // Модификатор рождаемости от построек
         let buildingBirthModifier = 1.0;
         let hasPantheon = false, hasSanctuary = false, hasTempleEliar = false;
+        let fieldExpansionCount = 0;   // ← НОВОЕ: считаем «Расширение полей»
         for (let s of prov.settlements) {
             for (let b of s.buildings) {
                 if (!b.completed) continue;
                 if (b.special === "pantheon") hasPantheon = true;
                 if (b.special === "sanctuaryTeama") hasSanctuary = true;
                 if (b.special === "temple_Eliar") hasTempleEliar = true;
+                if (b.special === "populationGrowthBonus1") fieldExpansionCount++;  // ← НОВОЕ
             }
         }
         if (hasPantheon) buildingBirthModifier = 1.15;
         else if (hasTempleEliar) buildingBirthModifier = 1.05;
         else if (hasSanctuary) buildingBirthModifier = 1.05;
+
+        // ← НОВОЕ: каждая «Расширение полей» даёт +1% к рождаемости (мультипликативно)
+        if (fieldExpansionCount > 0) {
+            buildingBirthModifier *= (1 + fieldExpansionCount * 0.01);
+        }
 
         let races = prov.races;
 

@@ -39,7 +39,7 @@ const FACTION_STORAGE_SUFFIX = {
     'county_mensen': 'mensen', 'regency_council': 'regency',
     'lepus_union': 'lepus', 'county_luun': 'luun', 'county_corvail': 'corvail',
 	'principality_batavia': 'batavia', 'order_ellada': 'ellada', 'udel_gvidon': 'gvidon',
-	'udel_holmgard': 'holmgard',
+	'udel_holmgard': 'holmgard', 'county_valdgreave': 'valdgreave',
 };
 
 function factionHasStorage(fid) { return fid in FACTION_STORAGE_SUFFIX; }

@@ -27,6 +27,7 @@ const FACTION_RULERS = {
 	order_ellada: "Элисса",
 	udel_gvidon: "Кловис Корвур",
 	udel_holmgard: "Кассий Корвур",
+	county_valdgreave: "Маркус Вальдгрейв",
 };
 
 // ---------- НАЗВАНИЯ РИТОРИК (ИДЕОЛОГИЙ) ----------
@@ -87,6 +88,7 @@ const FACTION_MAIN_COATS = {
 	order_ellada: "icons/emblem/order_ellada.png",
     udel_gvidon: "icons/emblem/gvidon.png",
 	udel_holmgard: "icons/emblem/holmgard.png",
+	county_valdgreave: "icons/emblem/house_valdgreiv.png",
 };
 window.FACTION_MAIN_COATS = FACTION_MAIN_COATS;
 // ---------- РЕСУРСЫ (для торговли и построек) ----------
@@ -172,7 +174,6 @@ const VASSAL_ICONS = {
 	"house_wolfhart": { coat: "icons/emblem/wolfhart.png", portrait: "icons/default_portrait.png" },
 	"house_ippon": { coat: "icons/emblem/house_ippon.png", portrait: "icons/default_portrait.png" },
 	"house_cald": { coat: "icons/emblem/house_cald.png", portrait: "icons/default_portrait.png" },
-	"house_valdgreiv": { coat: "icons/emblem/house_valdgreiv.png", portrait: "icons/default_portrait.png" },
 	"house_morven": { coat: "icons/emblem/house_morven.png", portrait: "icons/default_portrait.png" },
 	"house_sternberg": { coat: "icons/emblem/house_sternberg.png", portrait: "icons/default_portrait.png" },
 	"house_eisenhart": { coat: "icons/emblem/house_eisenhart.png", portrait: "icons/default_portrait.png" },
@@ -238,6 +239,7 @@ const INITIAL_VASSALS = {
     ],
     regency_council: [],
     lepus_union: [],
+	county_valdgreave: [],
 	clan_date: [
 		// Крупные вассалы (4 дома)
 		{ id: "house_tokosi", name: "Род Токоси", type: "MINOR_CLAN", politicalFaction: "LOYALISTS", leader: "Глава Токоси", baseLoyalty: 60 },
@@ -285,7 +287,6 @@ const INITIAL_VASSALS = {
 		{ id: "house_cald", name: "Род Кальдов", type: "MINOR_CLAN", politicalFaction: "LOYALISTS", leader: "Глава Кальд", baseLoyalty: 80 },
 	],
 	order_varsiltaers: [
-		{ id: "house_valdgreiv", name: "Род Вальдгрейв", type: "MINOR_CLAN", politicalFaction: "NOBILITY", leader: "Глава Вальдгрейв", baseLoyalty: 50 },
 		{ id: "house_morven", name: "Род Морвен", type: "MINOR_CLAN", politicalFaction: "LOYALISTS", leader: "Глава Морвен", baseLoyalty: 80 },
 	],
 	principality_lorein: [

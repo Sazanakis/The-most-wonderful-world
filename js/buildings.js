@@ -4,7 +4,18 @@
 // ============================================================================
 // загружено на гитхаб 16.10.2026
 // ========== 1. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ ВАССАЛОВ ==========
-
+// Функция для красивой отрисовки стоимости постройки с PNG-иконками
+function formatBuildingCostHTML(cost) {
+    if (!cost) return '';
+    let html = '';
+    // Проверяем каждый ресурс. Если он есть в объекте, выводим иконку и число
+    if (cost.wood !== undefined) html += `<span class="cost-item"><img src="icons/wood.png" class="res-icon" alt="Дерево"> ${cost.wood}</span>`;
+    if (cost.stone !== undefined) html += `<span class="cost-item"><img src="icons/stone.png" class="res-icon" alt="Камень"> ${cost.stone}</span>`;
+    if (cost.iron !== undefined) html += `<span class="cost-item"><img src="icons/iron.png" class="res-icon" alt="Железо"> ${cost.iron}</span>`;
+    if (cost.gold !== undefined) html += `<span class="cost-item"><img src="icons/gold.png" class="res-icon" alt="Золото"> ${cost.gold}</span>`;
+    if (cost.ers !== undefined) html += `<span class="cost-item"><img src="icons/ers.png" class="res-icon" alt="Эрсы"> ${cost.ers}</span>`;
+    return html;
+}
 const VASSAL_NAMES = {
     "house_seiryu": "Род Сейрю",
     "house_nodaketa": "Род Нодакэта",
@@ -38,7 +49,6 @@ const VASSAL_NAMES = {
 	"house_wolfhart": "Род Вульфхарт",
 	"house_ippon": "Род Иппон",
 	"house_cald": "Род Кальдов",
-	"house_valdgreiv": "Род Вальдгрейв",
 	"house_morven": "Род Морвен",
 	"house_sternberg": "Род Линденфельд",
 	"house_eisenhart": "Род Блюменау",
@@ -913,26 +923,30 @@ function collectResources() {
                     }
                     continue;
                 }
-                if (building.completed && building.income) {
-                    let woodInc = building.income.wood || 0;
-                    let stoneInc = building.income.stone || 0;
-                    let ironInc = building.income.iron || 0;
-                    let goldInc = building.income.gold || 0;
+				if (building.completed && building.income) {
+					let woodInc = building.income.wood || 0;
+					let stoneInc = building.income.stone || 0;
+					let ironInc = building.income.iron || 0;
+					let goldInc = building.income.gold || 0;
+					let ersInc  = building.income.ers  || 0;   // ← НОВОЕ
+					let bisonInc = building.income.bison || 0; // ← НОВОЕ
 
-                    if (stoneInc > 0) stoneInc = Math.floor(stoneInc * dwarfBonus);
-                    if (ironInc > 0) ironInc = Math.floor(ironInc * dwarfBonus);
-                    if (ironInc > 0) ironInc = Math.floor(ironInc * ironModifier);
-                    if (goldInc > 0) goldInc = Math.floor(goldInc * goldModifier);
+					if (stoneInc > 0) stoneInc = Math.floor(stoneInc * dwarfBonus);
+					if (ironInc > 0) ironInc = Math.floor(ironInc * dwarfBonus);
+					if (ironInc > 0) ironInc = Math.floor(ironInc * ironModifier);
+					if (goldInc > 0) goldInc = Math.floor(goldInc * goldModifier);
 
-                    if (techBonuses.ironProductionBonus) {
-                        ironInc = Math.floor(ironInc * (1 + techBonuses.ironProductionBonus));
-                    }
+					if (techBonuses.ironProductionBonus) {
+						ironInc = Math.floor(ironInc * (1 + techBonuses.ironProductionBonus));
+					}
 
-                    prov.resources.wood += woodInc;
-                    prov.resources.stone += stoneInc;
-                    prov.resources.iron += ironInc;
-                    prov.resources.gold += goldInc;
-                }
+					prov.resources.wood  += woodInc;
+					prov.resources.stone += stoneInc;
+					prov.resources.iron  += ironInc;
+					prov.resources.gold  += goldInc;
+					prov.resources.ers   = (prov.resources.ers   || 0) + ersInc;   // ← НОВОЕ
+					prov.resources.bison = (prov.resources.bison || 0) + bisonInc; // ← НОВОЕ
+				}
             }
         }
     }
@@ -1095,6 +1109,9 @@ function showBuildingDetailModal(buildingKey, settlementId) {
             "templeVarsiteya": "🛕 +10% призывного резерва (заменяет Алтарь и Святилище)",
             "pantheon": "🏛️ +15% призывного резерва, +15% рождаемости (заменяет все религ. бонусы)",
 			"temple_Eliar": "⛪ +7% к призывному резерву, +5% к рождаемости, −5% к коррупции", //(Храм молодого бога Элиара)
+			"deepWell": "💧 Пока не даёт эффектов. Задел на будущее — возможно, в будущих обновлениях колодец начнёт влиять на смертность или эпидемии.",
+			"populationGrowthBonus1": "👶 +1% к росту населения провинции каждый ход.",
+			"rainbowSnails": "🐌 Пока не даёт эффектов. Задел на будущее — экзотическое производство.",
         };
         const effectText = specialMap[buildingDef.special] || `✨ Особая механика: ${buildingDef.special}`;
         effectsHtml += `<div><strong>🔮 Эффект:</strong> ${effectText}</div>`;
@@ -1123,11 +1140,7 @@ function showBuildingDetailModal(buildingKey, settlementId) {
         <div style="margin-bottom:15px;">⏱️ Время строительства: <strong>${buildingDef.buildTime} хода(ов)</strong></div>
         <div style="margin-bottom:15px;">
             <strong>💰 Стоимость:</strong><br>
-            🪵 Древесина: ${buildingDef.cost.wood}<br>
-            🪨 Камень: ${buildingDef.cost.stone}<br>
-            ⚙️ Железо: ${buildingDef.cost.iron}<br>
-            👑 Золото: ${buildingDef.cost.gold}<br>
-            💰 Эрсы: ${buildingDef.cost.ers}
+            <div style="margin-top: 8px;">${formatBuildingCostHTML(buildingDef.cost)}</div>
         </div>
         ${effectsHtml}
         ${limitHtml}
@@ -1185,6 +1198,9 @@ function showBuildingDetailForSettlement(building, settlementName) {
                 "templeVarsiteya": "🛕 +10% призывного резерва (заменяет Алтарь и Святилище)",
                 "pantheon": "🏛️ +15% призывного резерва, +15% рождаемости (заменяет все религ. бонусы)",
 				"temple_Eliar": "⛪ +7% к призывному резерву, +5% к рождаемости, −5% к коррупции", //(Храм молодого бога Элиара)
+				"deepWell": "💧 Пока не даёт эффектов. Задел на будущее — возможно, в будущих обновлениях колодец начнёт влиять на смертность или эпидемии.",
+				"populationGrowthBonus1": "👶 +1% к росту населения провинции каждый ход.",
+				"rainbowSnails": "🐌 Пока не даёт эффектов. Задел на будущее — экзотическое производство.",
             };
             effectText = specialMap[catalogEntry.special] || `✨ ${catalogEntry.special}`;
         } else if (building.special) {
@@ -1283,7 +1299,7 @@ function showBuildingSelector(settlementId) {
 
             const disabled = atLimit ? 'disabled' : '';
             const btn = document.createElement('button');
-            btn.textContent = `${b.name} (${b.buildTime} хода) – стоимость: 🪵${b.cost.wood} 🪨${b.cost.stone} ⚙️${b.cost.iron} 👑${b.cost.gold} 💰${b.cost.ers}`;
+            btn.innerHTML = `${b.name} (${b.buildTime} хода) — ${formatBuildingCostHTML(b.cost)}`;
             btn.style.margin = '4px 0';
             btn.disabled = atLimit;
             if (atLimit) {
@@ -1529,7 +1545,7 @@ function renderCatalog() {
 		if (building.isDummy) continue;
         const card = document.createElement('div');
         card.className = 'building-card';
-        card.innerHTML = `<h3>${escapeHtml(building.name)}</h3><div>${escapeHtml(building.description)}</div><div class="building-cost">💰 Стоимость: 🪵${building.cost.wood} 🪨${building.cost.stone} ⚙️${building.cost.iron} 👑${building.cost.gold} 💰${building.cost.ers}</div><div>⏱️ Время: ${building.buildTime} хода(ов)</div>`;
+                card.innerHTML = `<h3>${escapeHtml(building.name)}</h3><div>${escapeHtml(building.description)}</div><div class="building-cost" style="margin: 10px 0;">${formatBuildingCostHTML(building.cost)}</div><div>⏱️ Время: ${building.buildTime} хода(ов)</div>`;
         container.appendChild(card);
     }
 }
@@ -1975,7 +1991,7 @@ function showBuildingSelectorForCaptured(capturedId) {
     const list = document.getElementById('capturedBuildList');
     for (let [key, b] of Object.entries(buildingsCatalog)) {
         const btn = document.createElement('button');
-        btn.textContent = `${b.name} (${b.buildTime} хода) – стоимость: 🪵${b.cost.wood} 🪨${b.cost.stone} ⚙️${b.cost.iron} 👑${b.cost.gold} 💰${b.cost.ers}`;
+        btn.innerHTML = `${b.name} (${b.buildTime} хода) — ${formatBuildingCostHTML(b.cost)}`;
         btn.style.display = 'block'; btn.style.width = '100%'; btn.style.margin = '4px 0';
         btn.addEventListener('click', () => {
             const res = data.resources;

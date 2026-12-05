@@ -52,8 +52,12 @@ function applyGlobalTurn() {
 
     addGlobalLog(`⏩ НАЧАЛО ХОДА: ${(typeof getCurrentDateString === 'function') ? getCurrentDateString() : ''}`, 'general');
 
-    // 1. Сбор налогов со ВСЕХ провинций
+    // 1. Сбор налогов со ВСЕХ провинций (с учётом коррупции)
     let totalTax = 0;
+    let totalCorruptionLoss = 0;
+    const corruption = (typeof peopleState !== 'undefined' && peopleState.corruption)
+        ? (peopleState.corruption.currentPercent || 0)
+        : 0;
     const allProvinceIds = Object.keys(provincesData);
     for (let pid of allProvinceIds) {
         const prov = provincesData[pid];
@@ -67,10 +71,13 @@ function applyGlobalTurn() {
 
         const poor = Math.floor(provPop * ((peopleState.settings.poorPercent || 10) / 100));
         const taxpayers = Math.max(0, provPop - poor);
-        const provTax = Math.floor(taxpayers * (peopleState.settings.taxRate || 1));
+        const grossTax = Math.floor(taxpayers * (peopleState.settings.taxRate || 1));
+        const lostToCorruption = Math.floor(grossTax * (corruption / 100));
+        const netTax = grossTax - lostToCorruption;
 
-        prov.resources.ers = (prov.resources.ers || 0) + provTax;
-        totalTax += provTax;
+        prov.resources.ers = (prov.resources.ers || 0) + netTax;
+        totalTax += netTax;
+        totalCorruptionLoss += lostToCorruption;
     }
 
     // Пересчитываем общую казну после налогов
@@ -87,8 +94,13 @@ function applyGlobalTurn() {
     if (typeof peopleState !== 'undefined') {
         peopleState.turnsSinceDemography = (peopleState.turnsSinceDemography || 0) + 1;
     }
-    addGlobalLog(`💰 Собрано налогов: ${totalTax.toLocaleString()} эрсов.`, 'general');
+    if (totalCorruptionLoss > 0) {
+        addGlobalLog(`💰 Собрано налогов: ${totalTax.toLocaleString()} эрсов (коррупция съела ${totalCorruptionLoss.toLocaleString()}).`, 'general');
+    } else {
+        addGlobalLog(`💰 Собрано налогов: ${totalTax.toLocaleString()} эрсов.`, 'general');
+    }
 
+    // === Доход от Купеческой гильдии (Менсен) ===
     // === Доход от Купеческой гильдии (Менсен) ===
     const council = factionCouncils ? factionCouncils[currentFaction] : null;
     if (council) {
@@ -101,7 +113,15 @@ function applyGlobalTurn() {
             } else {
                 guildIncome = (loyalty - 50) * 1000;
             }
+            // ✅ Добавляем в казну И в столицу,
+            // чтобы recalcTotalTreasury (после торговли) не затёр доход
             window.factionTreasury += guildIncome;
+            const guildCapital = Object.keys(provincesData).find(pid => provincesData[pid].isCapital)
+                || Object.keys(provincesData)[0];
+            if (guildCapital && provincesData[guildCapital]) {
+                provincesData[guildCapital].resources.ers =
+                    (provincesData[guildCapital].resources.ers || 0) + guildIncome;
+            }
             addGlobalLog(`💰 Купеческая гильдия: ${guildIncome >= 0 ? '+' : ''}${guildIncome.toLocaleString()} эрсов (лояльность ${loyalty}%)`, 'general');
         }
     }
@@ -117,9 +137,15 @@ function applyGlobalTurn() {
     }
 
     // 3. Обработка торговых договоров + ПЕРЕСЧЁТ КАЗНЫ
+    // 3. Обработка торговых договоров + ПЕРЕСЧЁТ КАЗНЫ
     if (typeof processTradeAgreements === 'function') {
         processTradeAgreements();
-        recalcTotalTreasury();
+        // ✅ Пересчитываем казну после торговли: processTradeAgreements меняет провинции,
+        // а factionTreasury обновляется только через recalc().
+        // Гильдия уже в столице (патч №1), поэтому не теряется.
+        if (typeof recalcTotalTreasury === 'function') {
+            recalcTotalTreasury();
+        }
 
         const tradeTab = document.getElementById('tab-trade');
         if (tradeTab && tradeTab.classList.contains('active')) {
@@ -146,7 +172,6 @@ function applyGlobalTurn() {
     if (typeof saveArmyData === 'function') {
         saveArmyData();
     }
-
     // 5. Содержание армий
     const armyUpkeep = (typeof calculateTotalUpkeep === 'function') ? calculateTotalUpkeep() : 0;
     if (armyUpkeep > 0) {
@@ -157,7 +182,14 @@ function applyGlobalTurn() {
         }
         addGlobalLog(`⚔️ Содержание армии: -${armyUpkeep.toLocaleString()} эрсов.`, 'general');
     }
-
+    // 5.5. Содержание гарема
+    if (typeof syncHaremFromStorage === 'function') syncHaremFromStorage();
+    const haremUpkeep = (typeof getHaremUpkeep === 'function') ? getHaremUpkeep() : 0;
+    if (haremUpkeep > 0) {
+        if (typeof deductTreasury === 'function') deductTreasury(haremUpkeep);
+        else window.factionTreasury -= haremUpkeep;
+        addGlobalLog(`💋 Содержание гарема: -${haremUpkeep.toLocaleString()} эрсов.`, 'general');
+    }
     // 6. Зарплаты исследователей
     let researcherSalaries = 0;
     if (typeof researchData !== 'undefined' && researchData.researchers) {
@@ -176,12 +208,9 @@ function applyGlobalTurn() {
     }
 
     // 7. Чины Канцелярии (7% от чистого дохода после коррупции)
+    // 7. Чины Канцелярии (7% от gross-дохода до коррупции)
     const weeklyIncome = (typeof getWeeklyIncome === 'function') ? getWeeklyIncome() : 0;
-    const corruption = (typeof peopleState !== 'undefined' && peopleState.corruption)
-        ? peopleState.corruption.currentPercent
-        : 0;
-    const netIncome = Math.floor(weeklyIncome * (1 - corruption / 100));
-    const chancelleryCost = Math.floor(netIncome * 0.07);
+    const chancelleryCost = Math.floor(weeklyIncome * 0.07);
     if (chancelleryCost > 0) {
         if (typeof deductTreasury === 'function') {
             deductTreasury(chancelleryCost);
@@ -214,6 +243,10 @@ function applyGlobalTurn() {
     // 11. Сбор ресурсов с построек
     if (typeof collectResources === 'function') {
         collectResources();
+        // ✅ Пересчитываем казну, чтобы учесть доход от построек
+        if (typeof recalcTotalTreasury === 'function') {
+            recalcTotalTreasury();
+        }
     }
 
     // 12. Лояльность вассалов (раз в месяц)
@@ -274,7 +307,9 @@ function applyGlobalTurn() {
     if (typeof renderProvinceCells === 'function') renderProvinceCells();
     if (typeof updateGlobalDateDisplay === 'function') updateGlobalDateDisplay();
     if (typeof refreshRecruitmentLimits === 'function') refreshRecruitmentLimits();
-
+    if (typeof processHaremTurn === 'function') processHaremTurn();
+    if (typeof renderHaremSubsection === 'function') renderHaremSubsection();
+    // ================================
     // 15. Банкротство → дезертирство
     if (window.factionTreasury < 0) {
         if (typeof applyBankruptcyDesertion === 'function') {
@@ -361,18 +396,26 @@ function saveAllData() {
             corruption: (typeof peopleState !== 'undefined' && peopleState.corruption) ? peopleState.corruption : { currentPercent: 1, turnsSinceLastGrowth: 0, agent: null }
         },
         globalTradeAgreements: (typeof globalTradeAgreements !== 'undefined') ? globalTradeAgreements : [],
-        // ← НОВЫЕ СТРОКИ
         wars: (typeof window.wars !== 'undefined') ? window.wars : [],
         warsAgainst: (typeof window.warsAgainst !== 'undefined') ? window.warsAgainst : [],
         occupations: (typeof window.occupations !== 'undefined') ? window.occupations : [],
-        // ← КОНЕЦ НОВЫХ СТРОК
         armies: (typeof window.armies !== 'undefined') ? window.armies : [],
         factionCouncils: (typeof factionCouncils !== 'undefined') ? factionCouncils : {},
         savedRoutes: (typeof savedRoutes !== 'undefined') ? savedRoutes : [],
         currentFaction: (typeof currentFaction !== 'undefined') ? currentFaction : null,
         currentCouncilFaction: (typeof currentCouncilFaction !== 'undefined') ? currentCouncilFaction : null,
         factionTreasury: (typeof window.factionTreasury !== 'undefined') ? window.factionTreasury : 0,
-        researchData: (typeof researchData !== 'undefined') ? researchData : { researchers: { military: null, civil: null, unique: null }, techQueue: [], completedTechs: [] }
+        researchData: (typeof researchData !== 'undefined') ? researchData : { researchers: { military: null, civil: null, unique: null }, techQueue: [], completedTechs: [] },
+        
+        // === ГАРЕМ: текущий из памяти, иначе — из кэша (не затираем!) ===
+        haremData: (window.haremData && Array.isArray(window.haremData.members))
+            ? window.haremData
+            : (function () {
+                try {
+                    var prev = JSON.parse(localStorage.getItem(window.storageKey || 'unified_province_manager') || '{}');
+                    return prev.haremData || null;
+                } catch (e) { return null; }
+            })()
     };
     const key = window.storageKey || 'unified_province_manager';
     localStorage.setItem(key, JSON.stringify(data));
@@ -397,7 +440,132 @@ function recoverWoundedUnits() {
         }
     }
 }
+// ============================================================
+// ИНТЕГРАЦИЯ ГАРЕМА В «ДЕТАЛИ КАЗНЫ»
+// ============================================================
+(function() {
+  // Ждём, пока оригинальная функция будет определена
+  function wrapTreasuryBreakdown() {
+    if (typeof window.showTreasuryBreakdown !== 'function') {
+      setTimeout(wrapTreasuryBreakdown, 100);
+      return;
+    }
+    if (window.__treasuryWrapped) return;
+    window.__treasuryWrapped = true;
 
+    const original = window.showTreasuryBreakdown;
+
+    window.showTreasuryBreakdown = function() {
+      // Вызываем оригинальную функцию
+      const result = original.apply(this, arguments);
+
+      // ✅ После неё — вставляем наш блок
+      // Ищем модалку, которую создала оригинальная функция
+      // (обычно это div с фиксированной позицией и заголовком «Детали казны»)
+      setTimeout(() => {
+        // Попытка найти модалку по нескольким признакам
+        const candidates = document.querySelectorAll('div[style*="position:fixed"], div[style*="position: fixed"]');
+        let treasuryModal = null;
+        for (const el of candidates) {
+          if (el.textContent.includes('Детали казны') || el.textContent.includes('Казна')) {
+            treasuryModal = el;
+            break;
+          }
+        }
+        if (!treasuryModal) {
+          // Не нашли — пробуем найти по кнопке закрытия
+          const closeBtns = document.querySelectorAll('button');
+          for (const btn of closeBtns) {
+            if (btn.textContent.trim() === '✖' || btn.textContent.includes('Закрыть')) {
+              treasuryModal = btn.closest('div');
+              if (treasuryModal) break;
+            }
+          }
+        }
+        if (!treasuryModal) return;
+
+        // Ищем контейнер с содержимым (внутри модалки)
+        const content = treasuryModal.querySelector('div');
+        if (!content) return;
+
+        // Проверяем, что мы уже не вставили наш блок
+        if (content.querySelector('#treasuryHaremBlock')) return;
+
+        // Считаем расходы гарема
+        let haremUpkeep = 0;
+        let haremBreakdown = [];
+        try {
+          if (typeof getHaremUpkeep === 'function' && window.haremData) {
+            haremUpkeep = getHaremUpkeep();
+            // Разбивка по дамам
+            if (window.haremData.members) {
+              for (const m of window.haremData.members) {
+                const up = (typeof getMemberUpkeep === 'function') ? getMemberUpkeep(m) : (m.upkeep || 0);
+                haremBreakdown.push({ name: m.name, upkeep: up, type: 'damа' });
+              }
+            }
+            // Разбивка по персоналу
+            if (window.haremData.staff) {
+              for (const type of ['security','affairs']) {
+                for (const p of (window.haremData.staff[type] || [])) {
+                  if (p) {
+                    haremBreakdown.push({
+                      name: p.name,
+                      upkeep: p.salary || 0,
+                      type: type === 'security' ? 'охрана' : 'дела'
+                    });
+                  }
+                }
+              }
+            }
+          }
+        } catch(e) { console.warn('Ошибка расчёта гарема:', e); }
+
+        if (haremUpkeep <= 0 && haremBreakdown.length === 0) return;
+
+        // Создаём блок
+        const block = document.createElement('div');
+        block.id = 'treasuryHaremBlock';
+        block.style.cssText = `
+          margin-top: 15px; padding-top: 15px;
+          border-top: 1px solid rgba(255, 77, 77, 0.4);
+        `;
+        block.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 style="color:#ff6b9d; margin:0; font-family:'Cinzel',serif; font-size:1rem; letter-spacing:0.05em;">
+              💋 Гарем Катерины
+            </h4>
+            <strong style="color:#ff6b6b; font-family:'Cinzel',serif; font-size:1.05rem;">
+              −${haremUpkeep.toLocaleString()} эрс/ход
+            </strong>
+          </div>
+          <div style="max-height:200px; overflow-y:auto; background:rgba(0,0,0,0.3); border-radius:6px; padding:8px; font-size:0.82rem;">
+            ${haremBreakdown.map(item => `
+              <div style="display:flex; justify-content:space-between; padding:4px 8px; border-bottom:1px dashed rgba(255,107,107,0.15);">
+                <span style="color:#d4c9b8;">${item.name} <span style="color:#8a7a5a; font-size:0.75rem;">(${item.type})</span></span>
+                <span style="color:#ffd966; font-weight:700;">${item.upkeep.toLocaleString()} эрс</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        // Вставляем блок в конец содержимого модалки
+        content.appendChild(block);
+      }, 50);
+
+      return result;
+    };
+
+    console.log('✅ Детали казны: гарем интегрирован');
+  }
+
+  // Запускаем обёртку после загрузки страницы
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wrapTreasuryBreakdown);
+  } else {
+    setTimeout(wrapTreasuryBreakdown, 500);
+  }
+})();
 function canProceedTurn() {
     return true;
 }

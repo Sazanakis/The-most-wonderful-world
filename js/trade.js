@@ -482,6 +482,18 @@ function processTradeAgreements() {
         if (typeof addBuildingsLog === 'function')
             addBuildingsLog(`🕒 ${toRemove.length} договоров истекли и удалены.`);
     }
+    if (toRemove.length > 0) {
+        window.globalTradeAgreements = window.globalTradeAgreements.filter(
+            a => !toRemove.includes(a.id)
+        );
+        if (typeof addBuildingsLog === 'function')
+            addBuildingsLog(`🕒 ${toRemove.length} договоров истекли и удалены.`);
+    }
+    
+    // ДОБАВИТЬ ВОТ ЭТО:
+    if (typeof recalcTotalTreasury === 'function') {
+        recalcTotalTreasury();
+    }
 }
 
 // Вспомогательная функция для красивого вывода пошлины

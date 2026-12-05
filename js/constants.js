@@ -14,7 +14,7 @@ const PROVINCE_IDS = [
     "county_ottergrund", "elfheim", "county_meyan", "county_dionia",
     "county_skollfang", "county_takania", "order_varsiltaers",
     "principality_lorein", "county_mensen", "county_corvail", "county_luun", "principality_batavia",
-	"order_ellada", "udel_gvidon", "udel_holmgard"
+	"order_ellada", "udel_gvidon", "udel_holmgard", "county_valdgreave"
 ];
 
 // ========== 3. СОВЕТ: ТИПЫ ВАССАЛОВ ==========
@@ -236,7 +236,8 @@ const PROVINCE_NAMES = {
     neutral_province_6: "Нейтральная провинция 6",
     gvidon: "Гвидон",
     batavia: "Батавия",
-	holmgard: "Хольмогоры"
+	holmgard: "Хольмогоры",
+	arboria: "Удел Арбория",
 };
 const FACTION_NAMES = {
     clan_daketa: "Клан Дакэта",
@@ -266,6 +267,7 @@ const FACTION_NAMES = {
     unknown_feudal_12: "Неизвестный феодал (12)",
 	yurgan_empire: "Империя Юрган",
 	elven_kingdoms: "Эльфийские Царства",
+	county_valdgreave: "Виконтство Вальдгрейв",
 };
 
 const VASSAL_HOUSE_NAMES = {
@@ -301,7 +303,6 @@ const VASSAL_HOUSE_NAMES = {
 	"house_wolfhart": "Род Вульфхарт",
 	"house_ippon": "Род Иппон",
 	"house_cald": "Род Кальдов",
-	"house_valdgreiv": "Род Вальдгрейв",
 	"house_morven": "Род Морвен",
 	"house_sternberg": "Род Линденфельд",
 	"house_eisenhart": "Род Блюменау",
@@ -595,16 +596,16 @@ const SETTLEMENTS_DB = {
     "auguros": { id: "auguros", name: "Авгурос", type: "city", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1706, py: 360, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
     "Varsil": { id: "Varsil", name: "Варсил", type: "castle", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1735, py: 330, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
     "Taer": { id: "Taer", name: "Таер", type: "castle", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1681, py: 528, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
-	"montclair": { id: "montclair", name: "Монклер", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1540, py: 360, icon: "emblem/house_valdgreiv.png", isVassal: true, vassalHouse: "house_valdgreiv" },
-	"beaumont": { id: "beaumont", name: "Бомон", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1612, py: 375, icon: "emblem/house_valdgreiv.png", isVassal: true, vassalHouse: "house_valdgreiv" },
-	"fontenay": { id: "fontenay", name: "Фонтене", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1600, py: 463, icon: "emblem/house_valdgreiv.png", isVassal: true, vassalHouse: "house_valdgreiv" },
-	"verneuil": { id: "verneuil", name: "Вернёй", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1670, py: 300, icon: "emblem/house_valdgreiv.png", isVassal: true, vassalHouse: "house_valdgreiv" },
+	"montclair": { id: "montclair", name: "Монклер", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1540, py: 360, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
+	"beaumont": { id: "beaumont", name: "Бомон", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1612, py: 375, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
+	"fontenay": { id: "fontenay", name: "Фонтене", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1600, py: 463, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
+	"verneuil": { id: "verneuil", name: "Вернёй", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1670, py: 300, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
 	"bellevue": { id: "bellevue", name: "Бельвю", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1738, py: 407, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
 	"chambord": { id: "chambord", name: "Шамбор", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1710, py: 425, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
-	"illon": { id: "illon", name: "Ильон", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1738, py: 496, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
-	"clairvaux": { id: "clairvaux", name: "Клерво", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1767, py: 472, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
+	"haistollen": { id: "haistollen", name: "Хайштоллен", type: "village", province: "arboria", faction: "county_valdgreave", rhetoric: "loyal", px: 1738, py: 496, icon: "emblem/house_valdgreiv.png", isVassal: false, vassalHouse: null },
+	"charcoal": { id: "charcoal", name: "Деревня углежогов", type: "village", province: "arboria", faction: "county_valdgreave", rhetoric: "loyal", px: 1767, py: 472, icon: "emblem/house_valdgreiv.png", isVassal: false, vassalHouse: null },
 	"montfort": { id: "montfort", name: "Монфор", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1780, py: 555, icon: "emblem/house_morven.png", isVassal: true, vassalHouse: "house_morven" },
-	"beauvais": { id: "beauvais", name: "Бове", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1836, py: 426, icon: "emblem/varsiltaer.png", isVassal: false, vassalHouse: null },
+	"grunhelm": { id: "grunhelm", name: "Грюнхюгель", type: "village", province: "arboria", faction: "county_valdgreave", rhetoric: "loyal", px: 1836, py: 426, icon: "emblem/house_valdgreiv.png", isVassal: false, vassalHouse: null },
 	"chateauneuf": { id: "chateauneuf", name: "Шатонёф", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1860, py: 623, icon: "emblem/house_morven.png", isVassal: true, vassalHouse: "house_morven" },
 	"valmont": { id: "valmont", name: "Вальмон", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1917, py: 600, icon: "emblem/house_morven.png", isVassal: true, vassalHouse: "house_morven" },
 	"fontevraud": { id: "fontevraud", name: "Фонтевро", type: "village", province: "nightsten", faction: "order_varsiltaers", rhetoric: "loyal", px: 1815, py: 615, icon: "emblem/house_morven.png", isVassal: true, vassalHouse: "house_morven" },
@@ -637,12 +638,12 @@ const SETTLEMENTS_DB = {
     "Ironfang": { id: "Ironfang", name: "Айронфэнг", type: "castle", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2573, py: 520, icon: "emblem/wynthorne.png", isVassal: true, vassalHouse: "house_wynthorne" },
     "Blackthorn": { id: "Blackthorn", name: "Блэкторн", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2300, py: 357, icon: "emblem/thornhill.png", isVassal: true, vassalHouse: "house_thornhill" },
     "Millwood": { id: "Millwood", name: "Миллвуд", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2321, py: 405, icon: "emblem/thornhill.png", isVassal: true, vassalHouse: "house_thornhill" },
-    "Fernwood": { id: "Fernwood", name: "Фернвуд", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2438, py: 405, icon: "emblem/ashbyrne.png", isVassal: true, vassalHouse: "house_ashbyrne" },
-    "Graymoor": { id: "Graymoor", name: "Греймур", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2490, py: 328, icon: "emblem/corvail.png", isVassal: false, vassalHouse: null },
+    "Fernwood": { id: "Fernwood", name: "Фернвуд", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2438, py: 405, icon: "emblem/corvail.png", isVassal: false, vassalHouse: null },
+    "Graymoor": { id: "Graymoor", name: "Греймур", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2490, py: 328, icon: "emblem/ashbyrne.png", isVassal: true, vassalHouse: "house_ashbyrne" },
     "Oakenshire": { id: "Oakenshire", name: "Оукеншир", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2563, py: 323, icon: "emblem/corvail.png", isVassal: false, vassalHouse: null },
-    "Yami": { id: "Yami", name: "Ями", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2595, py: 381, icon: "emblem/corvail.png", isVassal: false, vassalHouse: null },
+    "Yami": { id: "Yami", name: "Ями", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2595, py: 381, icon: "emblem/wynthorne.png", isVassal: true, vassalHouse: "house_wynthorne" },
     "Tsui": { id: "Tsui", name: "Цуи", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2592, py: 422, icon: "emblem/wynthorne.png", isVassal: true, vassalHouse: "house_wynthorne" },
-    "Gui": { id: "Gui", name: "Гуи", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2557, py: 454, icon: "emblem/corvail.png", isVassal: false, vassalHouse: null },
+    "Gui": { id: "Gui", name: "Гуи", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2557, py: 454, icon: "emblem/wynthorne.png", isVassal: true, vassalHouse: "house_wynthorne" },
     "Mossiroc": { id: "Mossiroc", name: "Моссирок", type: "village", province: "corvail", faction: "county_corvail", rhetoric: "neutral", px: 2582, py: 482, icon: "emblem/wynthorne.png", isVassal: true, vassalHouse: "house_wynthorne" },
 
     // Провинция №10 (Neutral Province No. 2) - Neutral

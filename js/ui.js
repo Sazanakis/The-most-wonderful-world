@@ -795,17 +795,41 @@ function showTreasuryBreakdown() {
         const taxpayers = Math.max(0, provPop - poor);
         baseTaxIncome += Math.floor(taxpayers * (peopleState?.settings?.taxRate || 1));
     }
-    const actualTaxIncome = (typeof getWeeklyIncome === 'function') ? getWeeklyIncome() : baseTaxIncome;
 
     // --- КОРРУПЦИЯ ---
-    const corruptionPercent = (typeof peopleState !== 'undefined' && peopleState.corruption) 
-        ? peopleState.corruption.currentPercent 
+    const corruptionPercent = (typeof peopleState !== 'undefined' && peopleState.corruption)
+        ? peopleState.corruption.currentPercent
         : 0;
-    const corruptionLoss = Math.floor(actualTaxIncome * (corruptionPercent / 100));
-    const finalTaxIncome = actualTaxIncome - corruptionLoss;
+    const corruptionLoss = Math.floor(baseTaxIncome * (corruptionPercent / 100));
+    const finalTaxIncome = baseTaxIncome - corruptionLoss;
 
-    // --- ЧИНЫ КАНЦЕЛЯРИИ (7%) ---
-    const chancelleryCost = Math.floor(finalTaxIncome * 0.07);
+    // --- ЧИНЫ КАНЦЕЛЯРИИ (7% от gross) ---
+    const chancelleryCost = Math.floor(baseTaxIncome * 0.07);
+
+    // --- ДОХОД ОТ ПОСТРОЕК (collectResources) ---
+    let buildingErs = 0;
+    let buildingResources = { wood: 0, stone: 0, iron: 0, gold: 0, bison: 0 };
+    let buildingDetails = [];
+    for (let pid of provinces) {
+        const prov = provincesData[pid];
+        if (!prov || !prov.settlements) continue;
+        for (let s of prov.settlements) {
+            if (s.captured) continue;
+            for (let b of s.buildings) {
+                if (!b.completed || !b.income) continue;
+                const e = b.income.ers || 0;
+                if (e > 0) {
+                    buildingErs += e;
+                    buildingDetails.push({ name: b.name, ers: e });
+                }
+                buildingResources.wood  += b.income.wood || 0;
+                buildingResources.stone += b.income.stone || 0;
+                buildingResources.iron  += b.income.iron || 0;
+                buildingResources.gold  += b.income.gold || 0;
+                buildingResources.bison += b.income.bison || 0;
+            }
+        }
+    }
 
     // --- ТОРГОВЛЯ ---
     const tradeBonusPercent = (typeof getTradeBonusPercent === 'function') ? getTradeBonusPercent() : 0;
@@ -815,15 +839,26 @@ function showTreasuryBreakdown() {
         for (let a of globalTradeAgreements) {
             if (a.factionId !== currentFaction) continue;
             const sum = a.amountPerTurn * a.price;
-            if (a.type === 'export') {
-                exportBase += sum;
-            } else {
-                importBase += sum;
-            }
+            if (a.type === 'export') exportBase += sum;
+            else importBase += sum;
         }
     }
     const exportWithBonus = Math.floor(exportBase * (1 + tradeBonusPercent / 100));
     const totalTradeIncome = exportWithBonus - importBase;
+
+    // --- КУПЕЧЕСКАЯ ГИЛЬДИЯ ---
+    let guildIncome = 0;
+    let guildLoyalty = 0;
+    const council = typeof factionCouncils !== 'undefined' ? factionCouncils[currentFaction] : null;
+    if (council) {
+        const guild = council.houses.find(h => h.isMerchantGuild === true);
+        if (guild) {
+            guildLoyalty = guild.loyaltyToRuler || 50;
+            guildIncome = guildLoyalty >= 50
+                ? 5000 + (guildLoyalty - 50) * 1000
+                : (guildLoyalty - 50) * 1000;
+        }
+    }
 
     // --- АРМИЯ ---
     const armyUpkeep = (typeof calculateTotalUpkeep === 'function') ? calculateTotalUpkeep() : 0;
@@ -837,26 +872,37 @@ function showTreasuryBreakdown() {
         }
     }
 
-	// ========== НОВЫЙ БЛОК: ДОХОД ОТ КУПЕЧЕСКОЙ ГИЛЬДИИ ==========
-	let guildIncome = 0;
-	let guildLoyalty = 0;
-	const council = typeof factionCouncils !== 'undefined' ? factionCouncils[currentFaction] : null;
-	if (council) {
-		const guild = council.houses.find(h => h.isMerchantGuild === true);
-		if (guild) {
-			guildLoyalty = guild.loyaltyToRuler || 50;
-			if (guildLoyalty >= 50) {
-				guildIncome = 5000 + (guildLoyalty - 50) * 1000;
-			} else {
-				guildIncome = (guildLoyalty - 50) * 1000;
-			}
-		}
-	}
-	// =======================================================
+    // --- ГАРЕМ ---
+    let haremUpkeep = 0;
+    let haremBreakdown = [];
+    try {
+        if (typeof getHaremUpkeep === 'function' && window.haremData) {
+            haremUpkeep = getHaremUpkeep();
+            if (window.haremData.members) {
+                for (const m of window.haremData.members) {
+                    const up = (typeof getMemberUpkeep === 'function') ? getMemberUpkeep(m) : (m.upkeep || 0);
+                    haremBreakdown.push({ name: m.name, upkeep: up, type: 'дама' });
+                }
+            }
+            if (window.haremData.staff) {
+                for (const type of ['security','affairs']) {
+                    for (const p of (window.haremData.staff[type] || [])) {
+                        if (p) {
+                            haremBreakdown.push({
+                                name: p.name,
+                                upkeep: p.salary || 0,
+                                type: type === 'security' ? 'охрана' : 'дела'
+                            });
+                        }
+                    }
+                }
+            }
+        }
+    } catch(e) { console.warn('Ошибка расчёта гарема:', e); }
 
-    // --- БОНУСЫ ТЕХНОЛОГИЙ (налоги) ---
-    let techTaxBonus = 0;
-    let techTaxDetails = [];
+    // --- ТЕХНОЛОГИИ (налоги/торговля) ---
+    let techTaxBonus = 0, techTaxDetails = [];
+    let techTradeBonus = 0, techTradeDetails = [];
     if (typeof researchData !== 'undefined' && researchData.completedTechs) {
         for (let techId of researchData.completedTechs) {
             const tech = TECH_DB[techId];
@@ -865,16 +911,6 @@ function showTreasuryBreakdown() {
                 techTaxBonus += tech.effects.taxBonus;
                 techTaxDetails.push({ name: tech.name, bonus: tech.effects.taxBonus });
             }
-        }
-    }
-
-    // --- БОНУСЫ ТОРГОВЛИ (технологии + постройки) ---
-    let techTradeBonus = 0;
-    let techTradeDetails = [];
-    if (typeof researchData !== 'undefined' && researchData.completedTechs) {
-        for (let techId of researchData.completedTechs) {
-            const tech = TECH_DB[techId];
-            if (!tech || !tech.effects) continue;
             if (tech.effects.tradeBonus) {
                 techTradeBonus += tech.effects.tradeBonus;
                 techTradeDetails.push({ name: tech.name, bonus: tech.effects.tradeBonus });
@@ -882,8 +918,7 @@ function showTreasuryBreakdown() {
         }
     }
 
-    let buildingTradeBonus = 0;
-    let buildingTradeDetails = [];
+    let buildingTradeBonus = 0, buildingTradeDetails = [];
     for (let pid of provinces) {
         const prov = provincesData[pid];
         if (!prov) continue;
@@ -891,117 +926,160 @@ function showTreasuryBreakdown() {
             if (s.captured) continue;
             for (let b of s.buildings) {
                 if (!b.completed) continue;
-                if (b.special === "tradeBonus15") {
-                    buildingTradeBonus += 15;
-                    buildingTradeDetails.push(`${b.name} (+15%)`);
-                } else if (b.special === "tradeBonus30") {
-                    buildingTradeBonus += 30;
-                    buildingTradeDetails.push(`${b.name} (+30%)`);
-                }
+                if (b.special === "tradeBonus15") { buildingTradeBonus += 15; buildingTradeDetails.push(`${b.name} (+15%)`); }
+                else if (b.special === "tradeBonus30") { buildingTradeBonus += 30; buildingTradeDetails.push(`${b.name} (+30%)`); }
             }
         }
     }
 
-    // --- ФОРМИРУЕМ HTML ---
+    // --- ИТОГ ---
+    const totalIncome = finalTaxIncome + totalTradeIncome + guildIncome + buildingErs;
+    const totalExpenses = armyUpkeep + researcherSalaries + chancelleryCost + haremUpkeep;
+    const netChange = totalIncome - totalExpenses;
     const currentTreasury = (typeof getCurrentTreasury === 'function') ? getCurrentTreasury() : window.factionTreasury || 0;
-    const netChange = finalTaxIncome + totalTradeIncome + guildIncome - armyUpkeep - researcherSalaries - chancelleryCost;
 
+    // --- HTML ---
     let html = `
-    <div style="background:#1f1c14; border:2px solid #b87c4f; border-radius:20px; padding:20px; max-width:600px; width:90%; color:#e6ddb3; text-align:left;">
+    <div style="background:#1f1c14; border:2px solid #b87c4f; border-radius:20px; padding:20px; max-width:640px; width:90%; max-height:90vh; overflow-y:auto; color:#e6ddb3; text-align:left;">
         <h3 style="color:#ffd966; margin-top:0; text-align:center;">💰 Детали казны</h3>
-        <table style="width:100%; border-collapse:collapse;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
             <tr>
-                <td>🏘️ Налоги (после коррупции)</td>
-                <td style="text-align:right;">+${finalTaxIncome.toLocaleString()} эрсов</td>
+                <td>🏘️ Налоги (валовые)</td>
+                <td style="text-align:right;">+${baseTaxIncome.toLocaleString()} эрсов</td>
             </tr>`;
 
     if (techTaxDetails.length > 0) {
-        html += `
-            <tr><td colspan="2">
-                <details style="margin-left:20px;">
-                    <summary style="cursor:pointer; color:#8bc34a;">🎓 Технологии (налоги) +${techTaxBonus}%</summary>
-                    ${techTaxDetails.map(t => `<div>• ${t.name}: +${t.bonus}%</div>`).join('')}
-                    <div style="margin-top:4px;">База налогов: ${baseTaxIncome.toLocaleString()} → с бонусом: ${actualTaxIncome.toLocaleString()}</div>
-                </details>
-            </td></tr>`;
+        html += `<tr><td colspan="2">
+            <details style="margin-left:20px;">
+                <summary style="cursor:pointer; color:#8bc34a;">🎓 Бонусы технологий +${techTaxBonus}%</summary>
+                ${techTaxDetails.map(t => `<div>• ${t.name}: +${t.bonus}%</div>`).join('')}
+            </details>
+        </td></tr>`;
     }
 
     html += `
             <tr>
                 <td>🤌 Коррупция (${corruptionPercent}%)</td>
-                <td style="text-align:right;">−${corruptionLoss.toLocaleString()} эрсов</td>
+                <td style="text-align:right; color:#ff6b6b;">−${corruptionLoss.toLocaleString()} эрсов</td>
             </tr>
-            <tr>
-                <td>📜 Чины Канцелярии (7%)</td>
-                <td style="text-align:right;">−${chancelleryCost.toLocaleString()} эрсов</td>
+            <tr style="border-top:1px dashed rgba(184,124,79,0.3);">
+                <td><strong>Налоги (чистыми)</strong></td>
+                <td style="text-align:right; font-weight:bold; color:#8bc34a;">+${finalTaxIncome.toLocaleString()} эрсов</td>
             </tr>
-
-            <!-- Торговля: развёрнуто -->
             <tr>
                 <td>📤 Экспорт (база)</td>
                 <td style="text-align:right;">+${exportBase.toLocaleString()} эрсов</td>
             </tr>`;
 
     if (tradeBonusPercent > 0) {
-        html += `
-            <tr>
-                <td>📈 Бонус рынков и технологий</td>
-                <td style="text-align:right; color:#8bc34a;">+${(exportWithBonus - exportBase).toLocaleString()} эрсов (${tradeBonusPercent}%)</td>
-            </tr>`;
+        html += `<tr>
+            <td>📈 Бонус рынков/технологий</td>
+            <td style="text-align:right; color:#8bc34a;">+${(exportWithBonus - exportBase).toLocaleString()} эрсов (${tradeBonusPercent}%)</td>
+        </tr>`;
     }
 
-    html += `
-            <tr>
-                <td>📥 Импорт (расходы)</td>
-                <td style="text-align:right; color:#ff6b6b;">−${importBase.toLocaleString()} эрсов</td>
-            </tr>`;
-
     if (techTradeDetails.length > 0 || buildingTradeDetails.length > 0) {
-        html += `
-            <tr><td colspan="2">
-                <details style="margin-left:20px;">
-                    <summary style="cursor:pointer; color:#8bc34a;">⚙️ Состав бонуса (${tradeBonusPercent}%)</summary>`;
+        html += `<tr><td colspan="2"><details style="margin-left:20px;">
+            <summary style="cursor:pointer; color:#8bc34a;">⚙️ Состав бонуса (${tradeBonusPercent}%)</summary>`;
         if (techTradeDetails.length > 0) {
             html += `<div><strong>Технологии:</strong></div>`;
             techTradeDetails.forEach(t => html += `<div>• ${t.name}: +${t.bonus}%</div>`);
         }
         if (buildingTradeDetails.length > 0) {
-            html += `<div style="margin-top:4px;"><strong>Постройки:</strong></div>`;
+            html += `<div><strong>Постройки:</strong></div>`;
             buildingTradeDetails.forEach(d => html += `<div>• ${d}</div>`);
         }
         html += `</details></td></tr>`;
     }
 
-    html += `
-            <tr style="border-top:1px solid #b87c4f;">
-                <td><strong>📦 Изменение за счёт торговли</strong></td>
-                <td style="text-align:right; font-weight:bold; color:${totalTradeIncome >= 0 ? '#8bc34a' : '#ff6b6b'};">${totalTradeIncome >= 0 ? '+' : ''}${totalTradeIncome.toLocaleString()} эрсов</td>
-            </tr>`;
+    html += `<tr>
+            <td>📥 Импорт (расходы)</td>
+            <td style="text-align:right; color:#ff6b6b;">−${importBase.toLocaleString()} эрсов</td>
+        </tr>
+        <tr style="border-top:1px dashed rgba(184,124,79,0.3);">
+            <td><strong>Торговля (чистыми)</strong></td>
+            <td style="text-align:right; font-weight:bold; color:${totalTradeIncome >= 0 ? '#8bc34a' : '#ff6b6b'};">${totalTradeIncome >= 0 ? '+' : ''}${totalTradeIncome.toLocaleString()} эрсов</td>
+        </tr>`;
 
-    // ===== НОВАЯ СТРОКА: КУПЕЧЕСКАЯ ГИЛЬДИЯ =====
     if (guildIncome !== 0) {
-        const sign = guildIncome >= 0 ? '+' : '';
-        const color = guildIncome >= 0 ? '#8bc34a' : '#ff6b6b';
-        html += `
-            <tr>
-                <td>🏛️ Купеческая гильдия (лояльность ${guildLoyalty}%)</td>
-                <td style="text-align:right; color:${color};">${sign}${guildIncome.toLocaleString()} эрсов</td>
-            </tr>`;
+        html += `<tr>
+            <td>🏛️ Купеческая гильдия (лояльность ${guildLoyalty}%)</td>
+            <td style="text-align:right; color:${guildIncome >= 0 ? '#8bc34a' : '#ff6b6b'};">${guildIncome >= 0 ? '+' : ''}${guildIncome.toLocaleString()} эрсов</td>
+        </tr>`;
     }
-    // =============================================
 
-    html += `
-            <tr>
-                <td>⚔️ Содержание армии</td>
-                <td style="text-align:right;">−${armyUpkeep.toLocaleString()} эрсов</td>
+    // === ДОХОД ОТ ПОСТРОЕК ===
+    if (buildingErs > 0) {
+        html += `<tr>
+            <td>🏗️ Доход от построек</td>
+            <td style="text-align:right; color:#8bc34a;">+${buildingErs.toLocaleString()} эрсов</td>
+        </tr>`;
+        if (buildingDetails.length > 0) {
+            html += `<tr><td colspan="2"><details style="margin-left:20px;">
+                <summary style="cursor:pointer; color:#8bc34a;">Разбивка</summary>
+                ${buildingDetails.map(b => `<div>• ${b.name}: +${b.ers.toLocaleString()}</div>`).join('')}
+            </details></td></tr>`;
+        }
+        // Ресурсы (для справки)
+        const resParts = [];
+        if (buildingResources.wood > 0)  resParts.push(`🪵 +${buildingResources.wood}`);
+        if (buildingResources.stone > 0) resParts.push(`🪨 +${buildingResources.stone}`);
+        if (buildingResources.iron > 0)  resParts.push(`⚙️ +${buildingResources.iron}`);
+        if (buildingResources.gold > 0)  resParts.push(`👑 +${buildingResources.gold}`);
+        if (buildingResources.bison > 0) resParts.push(`🦬 +${buildingResources.bison}`);
+        if (resParts.length > 0) {
+            html += `<tr><td colspan="2" style="font-size:0.8rem; color:#8a7a5a; padding-left:20px;">Ресурсы за ход: ${resParts.join(', ')}</td></tr>`;
+        }
+    }
+
+    // === РАСХОДЫ ===
+    html += `<tr style="border-top:2px solid rgba(184,124,79,0.4);">
+            <td colspan="2" style="padding-top:10px; color:#b8943a; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em;">Расходы</td>
+        </tr>
+        <tr>
+            <td>📜 Чины Канцелярии (7% от валовых)</td>
+            <td style="text-align:right; color:#ff6b6b;">−${chancelleryCost.toLocaleString()} эрсов</td>
+        </tr>
+        <tr>
+            <td>⚔️ Содержание армии</td>
+            <td style="text-align:right; color:#ff6b6b;">−${armyUpkeep.toLocaleString()} эрсов</td>
+        </tr>
+        <tr>
+            <td>👨‍🔬 Зарплаты исследователей</td>
+            <td style="text-align:right; color:#ff6b6b;">−${researcherSalaries.toLocaleString()} эрсов</td>
+        </tr>`;
+
+    // === ГАРЕМ ===
+    if (haremUpkeep > 0) {
+        html += `<tr>
+            <td>💋 Гарем Катерины</td>
+            <td style="text-align:right; color:#ff6b6b;">−${haremUpkeep.toLocaleString()} эрсов</td>
+        </tr>
+        <tr><td colspan="2"><details style="margin-left:20px;">
+            <summary style="cursor:pointer; color:#ff8ab8;">Разбивка (${haremBreakdown.length} чел.)</summary>
+            <div style="max-height:180px; overflow-y:auto; background:rgba(0,0,0,0.3); border-radius:4px; padding:6px; margin-top:4px;">
+                ${haremBreakdown.map(item => `<div style="display:flex; justify-content:space-between; padding:2px 0; border-bottom:1px dashed rgba(255,107,107,0.1);">
+                    <span>${item.name} <span style="color:#8a7a5a; font-size:0.75rem;">(${item.type})</span></span>
+                    <span style="color:#ffd966;">${item.upkeep.toLocaleString()}</span>
+                </div>`).join('')}
+            </div>
+        </details></td></tr>`;
+    }
+
+    // === ИТОГИ ===
+    html += `<tr style="border-top:2px solid #ffd966;">
+                <td><strong>Доход всего</strong></td>
+                <td style="text-align:right; font-weight:bold; color:#8bc34a;">+${totalIncome.toLocaleString()} эрсов</td>
             </tr>
             <tr>
-                <td>👨‍🔬 Зарплаты исследователей</td>
-                <td style="text-align:right;">−${researcherSalaries.toLocaleString()} эрсов</td>
+                <td><strong>Расход всего</strong></td>
+                <td style="text-align:right; font-weight:bold; color:#ff6b6b;">−${totalExpenses.toLocaleString()} эрсов</td>
             </tr>
             <tr style="border-top:2px solid #ffd966;">
                 <td><strong>Чистое изменение за ход</strong></td>
-                <td style="text-align:right; font-weight:bold; color:${netChange >= 0 ? '#8bc34a' : '#ff6b6b'};">${netChange >= 0 ? '+' : ''}${netChange.toLocaleString()} эрсов</td>
+                <td style="text-align:right; font-weight:bold; font-size:1.05rem; color:${netChange >= 0 ? '#8bc34a' : '#ff6b6b'};">
+                    ${netChange >= 0 ? '+' : ''}${netChange.toLocaleString()} эрсов
+                </td>
             </tr>
             <tr>
                 <td><strong>Текущая казна</strong></td>

@@ -1,7 +1,7 @@
 // ============================================================================
 // МОДУЛЬ 04: databases.js (исправленная версия)
 // ============================================================================
-// загружено на гитхаб 26.09.26
+// загружено на гитхаб 16.10.2026
 // ========== 1. БАЗА ДАННЫХ ЧЕРТ ХАРАКТЕРА (TRAITS_DB) ==========
 const TRAITS_DB = {
     AGRONOMIST: {
@@ -488,7 +488,58 @@ const buildingsCatalog = {
 		special: "temple_Eliar",
 		faction: "order_ellada",
 		limit: { scope: "faction", max: 1 }
-	},	
+	},
+    // ===== НОВЫЕ ДЕРЕВЕНСКИЕ ПОСТРОЙКИ =====
+    "Пастбище бизонов": {
+        name: "Пастбище бизонов",
+        category: "resource",
+        allowedSettlementTypes: ["village"],
+        description: "+5 бизонов/ход",
+        cost: { wood: 100, stone: 50, iron: 0, gold: 0, ers: 3000 },
+        buildTime: 3,
+        income: { wood: 0, stone: 0, iron: 0, gold: 0, ers: 0, bison: 5 },
+        special: null
+    },
+    "Трактир": {
+        name: "Трактир",
+        category: "economic",
+        allowedSettlementTypes: ["village"],
+        description: "+1000 эрсов дохода в ход",
+        cost: { wood: 150, stone: 50, iron: 10, gold: 0, ers: 4000 },
+        buildTime: 3,
+        income: { wood: 0, stone: 0, iron: 0, gold: 0, ers: 1000 },
+        special: null
+    },
+    "Глубокий колодец": {
+        name: "Глубокий колодец",
+        category: "utility",
+        allowedSettlementTypes: ["village"],
+        description: "Пока не даёт эффектов (задел на будущее)",
+        cost: { wood: 50, stone: 100, iron: 0, gold: 0, ers: 1500 },
+        buildTime: 2,
+        income: {},
+        special: "deepWell"
+    },
+    "Расширение полей": {
+        name: "Расширение полей",
+        category: "economic",
+        allowedSettlementTypes: ["village"],
+        description: "+1% к росту населения провинции",
+        cost: { wood: 100, stone: 50, iron: 0, gold: 0, ers: 2500 },
+        buildTime: 3,
+        income: {},
+        special: "populationGrowthBonus1"
+    },
+    "Ферма Радужных улиток": {
+        name: "Ферма Радужных улиток",
+        category: "special",
+        allowedSettlementTypes: ["village"],
+        description: "Пока не даёт эффектов (задел на будущее)",
+        cost: { wood: 200, stone: 100, iron: 20, gold: 5, ers: 5000 },
+        buildTime: 4,
+        income: {},
+        special: "rainbowSnails"
+    },	
 };
 
 // ========== ПУСТЫШКИ ДЛЯ ЛИМИТИРОВАННЫХ ПОСТРОЕК ==========
