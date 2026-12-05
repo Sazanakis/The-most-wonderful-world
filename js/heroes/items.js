@@ -21,6 +21,16 @@ window.ITEM_LIBRARY = {
 
   spear: { id: 'spear', name: 'Копьё', type: 'weapon', attack: 40, price: 500, icon: '../images/items/spear.png', desc: 'Держит врага на расстоянии.' },
   pike: { id: 'pike', name: 'Пика', type: 'weapon', attack: 45, price: 700, icon: '../images/items/pike.png', desc: 'Оружие строя.' },
+  
+  arrows: { id: 'arrows', name: 'Стрелы', type: 'weapon', attack: 3, price: 120, icon: '../images/items/arrows.png', desc: 'Комплект из 20 стрел.' },
+  bolts: { id: 'bolts', name: 'Арбалетные болты', type: 'weapon', attack: 5, price: 160, icon: '../images/items/bolts.png', desc: 'Комплект из 20 болтов.' },
+  
+  light_crossbow: { id: 'light_crossbow', name: 'Лёгкий арбалет', type: 'weapon', attack: 50, price: 360, icon: '../images/items/light_crossbow.png', desc: 'Простое дальнобойное оружие.' },
+  heavy_crossbow: { id: 'heavy_crossbow', name: 'Тяжелый арбалет', type: 'weapon', attack: 55, price: 500, icon: '../images/items/heavy_crossbow.png', desc: 'Усиленное дальнобойное оружие.' },
+  short_bow: { id: 'short_bow', name: 'Короткий лук', type: 'weapon', attack: 45, price: 250, icon: '../images/items/short_bow.png', desc: 'Простое дальнобойное оружие.' },
+  long_bow: { id: 'long_bow', name: 'Длинный лук', type: 'weapon', attack: 50, price: 450, icon: '../images/items/long_bow.png', desc: 'Дальнобойное оружие повышенной дальности.' },
+  
+  picklock: { id: 'picklock', name: 'Отмычка', type: 'Прочее', price: 2, icon: '../images/items/picklock.png', desc: 'Инструмент для взлома замков.' },
 
   // ─────── СУМКИ (малая 8, большая 16, мешок 4) ───────
   bag_basic: { id: 'bag_basic', name: 'Простая сумка', type: 'bag', size: 8, price: 100, icon: '👜', desc: 'Вмещает до 8 предметов.' },
