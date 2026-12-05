@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Постройки | Механики Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="cosmology.html">Мифология, Вера и Магия</a>
+                <a href="timeline.html">Летопись Окутана</a>
+                <a href="geography.html">География и Государства</a>
+                <a href="races.html">Расы и Народы</a>
+                <a href="factions.html">Фракции и Политика</a>
+                <a href="armies.html">Армии и Юниты</a>
+                <a href="organizations.html">Организации</a>
+                <a href="mechanics.html" class="active">Механики игры</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <div class="back-btn-container">
+                    <a href="mechanics.html" class="back-btn">Вернуться к Механикам</a>
+                </div>
+
+                <h1>Постройки</h1>
+                <div class="lore-subtitle">Регистрация, строительство и полный каталог зданий</div>
+
+                <div class="lore-quote">
+                    «Если вы не строите замки, кто-то построит их на ваших землях. В прямом смысле. Спросите у Оку — они так потеряли пол-Окутана».
+                    <cite>— Из трактата «О военном деле»</cite>
+                </div>
+
+                <div class="toc-container">
+                    <div class="toc-title">Содержание</div>
+                    <ul class="toc-list">
+                        <li><a href="#sec-rules">Регистрация и правила</a></li>
+                        <li><a href="#sec-roads">Строительство дорог</a></li>
+                        <li><a href="#sec-settlements">Строительство поселений</a></li>
+                        <li><a href="#sec-catalog">Каталог построек</a></li>
+                    </ul>
+                </div>
+
+                <div class="lore-divider"></div>
+
+                <!-- РАЗДЕЛ 1: ПРАВИЛА -->
+                <h3 id="sec-rules">Регистрация</h3>
+                <p>Придумывайте сами. Коротко и лаконично, вот так. Вы сами придумываете, что будете строить, и предложите то, что они будут вам давать, а администрация либо примет это, либо отредактирует.</p>
+
+                <p><strong>Типы поселений и количество слотов:</strong></p>
+                <ul>
+                    <li><strong>Город</strong> — до 6 построек.</li>
+                    <li><strong>Замок</strong> — до 3 построек.</li>
+                    <li><strong>Деревня</strong> — до 2 построек.</li>
+                </ul>
+                <p>Игрок не может превысить лимит слотов — нужно сносить старые или строить новые поселения. Это чисто калькуляторное условие, призванное ограничивать вас в желаниях. Застроить одно поселение под завязку.</p>
+
+                <p><strong>Важные условия:</strong></p>
+                <ul>
+                    <li>Ваши постройки становятся общим достоянием, и другие игроки смогут их использовать, кроме особо уникальных, чисто ваших фракционных.</li>
+                    <li>При достижении условия, когда список построек станет огромным, регистрация новых приостанавливается.</li>
+                    <li>Секретные постройки также принимаются в сообщениях группы.</li>
+                    <li>Можно одновременно строить только две постройки.</li>
+                    <li>Все ресурсные только в деревнях, а военные, торговые — в городах.</li>
+                    <li>Специальные не ограничены в местах строительства, но и в глуши лучше их не ставить.</li>
+                </ul>
+                <p><strong>Ресурсы для строительства:</strong> Древесина, Камень, Железо, Золото и деньги (эрсы).</p>
+
+                <div class="lore-infobox" style="float: none; width: 100%; margin: 20px 0;">
+                    <h4>Шаблон</h4>
+                    <p style="text-indent: 0;"><strong>Анкета регистрации постройки:</strong><br>
+                    1. Название<br>
+                    2. Тип: военная, культурная, ресурсная и т.д.<br>
+                    3. Желаемый эффект<br>
+                    4. Описание: (не обязательно, но если вы хотите добавить какую-то интересную деталь к этому зданию, давайте).</p>
+                    <p style="text-indent: 0; margin-top: 10px; color: var(--gold-light);">Вся регистрация построек проходит в личных сообщениях группы. Ставьте хештег: <strong>#РЕГИСТРАЦИЯ_ПОСТРОЙКИ</strong></p>
+                </div>
+
+                <div class="lore-divider"></div>
+
+                <!-- РАЗДЕЛ 2: ДОРОГИ -->
+                <h3 id="sec-roads">Строительство дорог</h3>
+                
+                <h4>В полях</h4>
+                <table class="unit-stats-table">
+                    <thead>
+                        <tr><th>Тип дороги</th><th>Расценки, эрсов за 1 км</th><th>Км за 1 ход</th><th>Применение</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Грунтовая</td><td>1 000</td><td>40</td><td>Базовый путь. Не требует ресурсов, только рабочие руки. Размывается дождями, но для базовой логистики сойдёт.</td></tr>
+                        <tr><td>Мощёная (готовое основание)</td><td>1 500</td><td>50</td><td>Грунтовая уже служит готовым основанием, так как существует проложенный путь.</td></tr>
+                        <tr><td>Мощёная (с нуля)</td><td>3 000</td><td>25</td><td>Дороги возведённые с нуля, с надежным основанием, так как приходиться прокладывать с нуля, а это расчистка пути и выявление безопасного пути. Время возведения куда меньше.</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>В лесах</h4>
+                <p>Вырубка леса, выкорчевывание пней, значительно замедляется строительство дорог.</p>
+                <table class="unit-stats-table">
+                    <thead>
+                        <tr><th>Тип дороги</th><th>Расценки, эрсов за 1 км</th><th>Км за 1 ход</th><th>Применение</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Грунтовая</td><td>1 200</td><td>38</td><td>Базовый путь. Не требует ресурсов, только рабочие руки. Размывается дождями, но для базовой логистики сойдёт.</td></tr>
+                        <tr><td>Мощёная (готовое основание)</td><td>1 950</td><td>45</td><td>Грунтовая уже служит готовым основанием, так как существует проложенный путь.</td></tr>
+                        <tr><td>Мощёная (с нуля)</td><td>4 500</td><td>20</td><td>Дороги возведённые с нуля, с надежным основанием, так как приходиться прокладывать с нуля, а это расчистка пути и выявление безопасного пути. Время возведения куда меньше.</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>В горах</h4>
+                <table class="unit-stats-table">
+                    <thead>
+                        <tr><th>Тип дороги</th><th>Расценки, эрсов за 1 км</th><th>Км за 1 ход</th><th>Применение</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Смешанная (качество мощёной)</td><td>9 000</td><td>10</td><td>Путь через горы проложить очень трудно, на это уходит целая жизнь.</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>В болотах</h4>
+                <table class="unit-stats-table">
+                    <thead>
+                        <tr><th>Тип дороги</th><th>Расценки, эрсов за 1 км</th><th>Км за 1 ход</th><th>Применение</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Смешанная (качество грунтовой)</td><td>7 000</td><td>15</td><td>Путь через болота нельзя назвать полноценной дорогой, это череда укреплённых насыпей и длинных мостов, засыпанных песком, мелкими камнями или простыми брёвнами. Иногда их называют плавучими дорогами.</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="lore-divider"></div>
+
+                <!-- РАЗДЕЛ 3: ПОСЕЛЕНИЯ -->
+                <h3 id="sec-settlements">Строительство поселений</h3>
+                <table class="unit-stats-table">
+                    <thead>
+                        <tr><th>Тип поселения</th><th>Расценки</th><th>Время строительства</th><th>Применение</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Лагерное поселение</td><td>10 000 эрсов</td><td>1 ход</td><td>Временное. Палатки, навесы, частокол. Даёт кров для 200–300 человек. Не даёт слотов для строительства и в целом ничего, кроме закрепления на территории.</td></tr>
+                        <tr><td>Деревня</td><td>25 000 эрсов</td><td>3 хода</td><td>По сути полноценное поселение, в котором можно строить постройки, размещать гарнизоны, передавать вассалам.</td></tr>
+                        <tr><td>Замок</td><td>120 000 эрсов + 100 камня</td><td>6 ходов + 100 камня</td><td>Каменные стены, башни, внутренний двор, казармы, кузница, колодец. Символ власти лорда. Строится долго, но становится опорой власти в регионе.</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="lore-divider"></div>
+
+                <!-- РАЗДЕЛ 4: КАТАЛОГ -->
+                <h3 id="sec-catalog">Каталог построек</h3>
+                
+                <div class="building-catalog-grid">
+
+                    <!-- РЕСУРСНЫЕ -->
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Лесопилка</h4></div>
+                        <img src="../assets/images/buildings/lesopilka.jpg" class="building-card-img" alt="Лесопилка" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> +50 древесины/ход.</p>
+                            <p><strong>Время:</strong> 3 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>200</strong></li>
+                                <li>Камень: <strong>100</strong></li>
+                                <li>Железо: <strong>0</strong></li>
+                                <li>Золото: <strong>0</strong></li>
+                                <li>Эрсы: <strong>2500</strong></li>
+                            </ul>
+                            <details class="building-upgrade-details">
+                                <summary>Улучшение (4 хода)</summary>
+                                <p><strong>Даёт:</strong> +100 древесины/ход.</p>
+                                <ul class="building-cost-list">
+                                    <li>Дерево: <strong>300</strong></li>
+                                    <li>Камень: <strong>160</strong></li>
+                                    <li>Железо: <strong>40</strong></li>
+                                    <li>Эрсы: <strong>4000</strong></li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Каменоломня</h4></div>
+                        <img src="../assets/images/buildings/kamenolomnya.jpg" class="building-card-img" alt="Каменоломня" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> +30 камня/ход.</p>
+                            <p><strong>Время:</strong> 3 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>160</strong></li>
+                                <li>Камень: <strong>0</strong></li>
+                                <li>Железо: <strong>40</strong></li>
+                                <li>Золото: <strong>0</strong></li>
+                                <li>Эрсы: <strong>3000</strong></li>
+                            </ul>
+                            <details class="building-upgrade-details">
+                                <summary>Улучшение (4 хода)</summary>
+                                <p><strong>Даёт:</strong> +60 камня/ход.</p>
+                                <ul class="building-cost-list">
+                                    <li>Дерево: <strong>240</strong></li>
+                                    <li>Камень: <strong>120</strong></li>
+                                    <li>Железо: <strong>60</strong></li>
+                                    <li>Эрсы: <strong>5000</strong></li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Железная шахта</h4></div>
+                        <img src="../assets/images/buildings/iron_mine.jpg" class="building-card-img" alt="Железная шахта" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> +20 железа/ход.</p>
+                            <p><strong>Время:</strong> 4 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>240</strong></li>
+                                <li>Камень: <strong>160</strong></li>
+                                <li>Железо: <strong>0</strong></li>
+                                <li>Золото: <strong>0</strong></li>
+                                <li>Эрсы: <strong>4000</strong></li>
+                            </ul>
+                            <details class="building-upgrade-details">
+                                <summary>Улучшение (5 ходов)</summary>
+                                <p><strong>Даёт:</strong> +40 железа/ход.</p>
+                                <ul class="building-cost-list">
+                                    <li>Дерево: <strong>360</strong></li>
+                                    <li>Камень: <strong>240</strong></li>
+                                    <li>Железо: <strong>60</strong></li>
+                                    <li>Эрсы: <strong>6000</strong></li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Золотая шахта</h4></div>
+                        <img src="../assets/images/buildings/gold_mine.jpg" class="building-card-img" alt="Золотая шахта" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> +10 золота/ход.</p>
+                            <p><strong>Время:</strong> 5 ходов</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>300</strong></li>
+                                <li>Камень: <strong>200</strong></li>
+                                <li>Железо: <strong>60</strong></li>
+                                <li>Золото: <strong>0</strong></li>
+                                <li>Эрсы: <strong>7500</strong></li>
+                            </ul>
+                            <details class="building-upgrade-details">
+                                <summary>Улучшение (6 ходов)</summary>
+                                <p><strong>Даёт:</strong> +20 золота/ход.</p>
+                                <ul class="building-cost-list">
+                                    <li>Дерево: <strong>500</strong></li>
+                                    <li>Камень: <strong>360</strong></li>
+                                    <li>Железо: <strong>100</strong></li>
+                                    <li>Золото: <strong>20</strong></li>
+                                    <li>Эрсы: <strong>10000</strong></li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Кузница Титанов</h4></div>
+                        <img src="../assets/images/buildings/titan_forge.jpg" class="building-card-img" alt="Кузница Титанов" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> Добыча железа меча 10 единиц в ход.</p>
+                            <p><strong>Время:</strong> 5 ходов</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>300</strong></li>
+                                <li>Камень: <strong>400</strong></li>
+                                <li>Железо: <strong>100</strong></li>
+                                <li>Золото: <strong>20</strong></li>
+                                <li>Эрсы: <strong>8000</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- ВОЕННЫЕ И ТОРГОВЫЕ -->
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Казармы</h4></div>
+                        <img src="../assets/images/buildings/barracks.jpg" class="building-card-img" alt="Казармы" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> +5% к призывному резерву.</p>
+                            <p><strong>Время:</strong> 3 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>200</strong></li>
+                                <li>Камень: <strong>160</strong></li>
+                                <li>Железо: <strong>80</strong></li>
+                                <li>Золото: <strong>0</strong></li>
+                                <li>Эрсы: <strong>5000</strong></li>
+                            </ul>
+                            <details class="building-upgrade-details">
+                                <summary>Улучшение (4 хода)</summary>
+                                <p><strong>Даёт:</strong> +10% к призывному резерву.</p>
+                                <ul class="building-cost-list">
+                                    <li>Дерево: <strong>300</strong></li>
+                                    <li>Камень: <strong>240</strong></li>
+                                    <li>Железо: <strong>120</strong></li>
+                                    <li>Эрсы: <strong>7500</strong></li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Монетный двор</h4></div>
+                        <img src="../assets/images/buildings/mint.jpg" class="building-card-img" alt="Монетный двор" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> Курс обмена 1 золото → 1200 эрсов.</p>
+                            <p><strong>Время:</strong> 4 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>400</strong></li>
+                                <li>Камень: <strong>300</strong></li>
+                                <li>Железо: <strong>100</strong></li>
+                                <li>Золото: <strong>20</strong></li>
+                                <li>Эрсы: <strong>10000</strong></li>
+                            </ul>
+                            <details class="building-upgrade-details">
+                                <summary>Улучшение (5 ходов)</summary>
+                                <p><strong>Даёт:</strong> 1 золото → 1700 эрсов.</p>
+                                <ul class="building-cost-list">
+                                    <li>Дерево: <strong>600</strong></li>
+                                    <li>Камень: <strong>400</strong></li>
+                                    <li>Железо: <strong>160</strong></li>
+                                    <li>Золото: <strong>40</strong></li>
+                                    <li>Эрсы: <strong>15000</strong></li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Кузница</h4></div>
+                        <img src="../assets/images/buildings/forge.jpg" class="building-card-img" alt="Кузница" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> +20% к добыче железа.</p>
+                            <p><strong>Время:</strong> 3 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>160</strong></li>
+                                <li>Камень: <strong>120</strong></li>
+                                <li>Железо: <strong>40</strong></li>
+                                <li>Золото: <strong>0</strong></li>
+                                <li>Эрсы: <strong>4000</strong></li>
+                            </ul>
+                            <details class="building-upgrade-details">
+                                <summary>Улучшение (4 хода)</summary>
+                                <p><strong>Даёт:</strong> +20% к добыче золота.</p>
+                                <ul class="building-cost-list">
+                                    <li>Дерево: <strong>240</strong></li>
+                                    <li>Камень: <strong>200</strong></li>
+                                    <li>Железо: <strong>60</strong></li>
+                                    <li>Эрсы: <strong>6000</strong></li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Рынок</h4></div>
+                        <img src="../assets/images/buildings/market.jpg" class="building-card-img" alt="Рынок" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> +15% к торговым соглашениям.</p>
+                            <p><strong>Время:</strong> 3 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>400</strong></li>
+                                <li>Камень: <strong>200</strong></li>
+                                <li>Железо: <strong>40</strong></li>
+                                <li>Золото: <strong>10</strong></li>
+                                <li>Эрсы: <strong>5000</strong></li>
+                            </ul>
+                            <details class="building-upgrade-details">
+                                <summary>Улучшение (4 хода)</summary>
+                                <p><strong>Даёт:</strong> +30% к торговым соглашениям.</p>
+                                <ul class="building-cost-list">
+                                    <li>Дерево: <strong>600</strong></li>
+                                    <li>Камень: <strong>300</strong></li>
+                                    <li>Железо: <strong>80</strong></li>
+                                    <li>Золото: <strong>20</strong></li>
+                                    <li>Эрсы: <strong>7500</strong></li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Таверна</h4></div>
+                        <img src="../assets/images/buildings/tavern.jpg" class="building-card-img" alt="Таверна" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> Открывает наёмников (дварфы и др.).</p>
+                            <p><strong>Время:</strong> 3 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>300</strong></li>
+                                <li>Камень: <strong>100</strong></li>
+                                <li>Железо: <strong>20</strong></li>
+                                <li>Золото: <strong>0</strong></li>
+                                <li>Эрсы: <strong>3000</strong></li>
+                            </ul>
+                            <details class="building-upgrade-details">
+                                <summary>Улучшение (4 хода)</summary>
+                                <p><strong>Даёт:</strong> +5 к доходу от торговли.</p>
+                                <ul class="building-cost-list">
+                                    <li>Дерево: <strong>500</strong></li>
+                                    <li>Камень: <strong>200</strong></li>
+                                    <li>Железо: <strong>60</strong></li>
+                                    <li>Золото: <strong>20</strong></li>
+                                    <li>Эрсы: <strong>6000</strong></li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Осадная мастерская</h4></div>
+                        <img src="../assets/images/buildings/siege_workshop.jpg" class="building-card-img" alt="Осадная мастерская" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong> Позволяет строить осадные орудия.</p>
+                            <p><strong>Время:</strong> 4 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>500</strong></li>
+                                <li>Камень: <strong>400</strong></li>
+                                <li>Железо: <strong>160</strong></li>
+                                <li>Золото: <strong>10</strong></li>
+                                <li>Эрсы: <strong>7500</strong></li>
+                            </ul>
+                            <details class="building-upgrade-details">
+                                <summary>Улучшение (5 ходов)</summary>
+                                <p><strong>Даёт:</strong> Расширенные возможности осады.</p>
+                                <ul class="building-cost-list">
+                                    <li>Дерево: <strong>700</strong></li>
+                                    <li>Камень: <strong>600</strong></li>
+                                    <li>Железо: <strong>240</strong></li>
+                                    <li>Золото: <strong>20</strong></li>
+                                    <li>Эрсы: <strong>10000</strong></li>
+                                </ul>
+                            </details>
+                        </div>
+                    </div>
+
+                    <!-- СПЕЦИАЛЬНЫЕ -->
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Алтарь Варсиса</h4></div>
+                        <img src="../assets/images/buildings/altar_varsis.jpg" class="building-card-img" alt="Алтарь Варсиса" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong><br>• Открывает возможность найма отряда «Мясники Варсиса»<br>• +7% к призывному резерву людей и дварфов</p>
+                            <p><strong>Время:</strong> 3 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>400</strong></li>
+                                <li>Камень: <strong>200</strong></li>
+                                <li>Железо: <strong>100</strong></li>
+                                <li>Золото: <strong>20</strong></li>
+                                <li>Эрсы: <strong>8000</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Святилище Тэямы</h4></div>
+                        <img src="../assets/images/buildings/sanctuary_teama.jpg" class="building-card-img" alt="Святилище Тэямы" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong><br>• +7% к призывному резерву оку и гоблинов в провинции<br>• +5% к рождаемости</p>
+                            <p><strong>Время:</strong> 3 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>500</strong></li>
+                                <li>Камень: <strong>300</strong></li>
+                                <li>Железо: <strong>40</strong></li>
+                                <li>Золото: <strong>10</strong></li>
+                                <li>Эрсы: <strong>6000</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Храм Варситэи</h4></div>
+                        <img src="../assets/images/buildings/temple_varsiteya.jpg" class="building-card-img" alt="Храм Варситэи" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong><br>• +10% к призывному резерву всех рас<br>• Можно построить Святилище Тэямы и Алтарь Варсиса минуя ограничения</p>
+                            <p><strong>Время:</strong> 4 хода</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>600</strong></li>
+                                <li>Камень: <strong>400</strong></li>
+                                <li>Железо: <strong>60</strong></li>
+                                <li>Золото: <strong>30</strong></li>
+                                <li>Эрсы: <strong>9000</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Пантеон</h4></div>
+                        <img src="../assets/images/buildings/pantheon.jpg" class="building-card-img" alt="Пантеон" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong><br>• +15% к призывному резерву<br>• +15% к рождаемости всех рас<br>• Можно строить все религиозные постройки в провинции</p>
+                            <p><strong>Время:</strong> 6 ходов</p>
+                            <ul class="building-cost-list">
+                                <li>Дерево: <strong>1000</strong></li>
+                                <li>Камень: <strong>800</strong></li>
+                                <li>Железо: <strong>200</strong></li>
+                                <li>Золото: <strong>50</strong></li>
+                                <li>Эрсы: <strong>15000</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="building-card">
+                        <div class="building-card-header"><h4>Статуя Варситэи</h4></div>
+                        <img src="../assets/images/buildings/statue_varsiteya.jpg" class="building-card-img" alt="Статуя Варситэи" onerror="this.style.display='none'">
+                        <div class="building-card-body">
+                            <p><strong>Даёт:</strong><br>• Снижает стоимость найма Боевых монахинь церкви Варситэи на 10%<br>• Привлекает паломников, увеличивая доход от налогов на +5%</p>
+                            <p><strong>Доступ:</strong> Только для фракции Графство Фогельмарк</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="lore-quote" style="margin-top: 40px; text-align: center; font-size: 1.1rem; background: rgba(30, 24, 18, 0.9); border-left: none; border-top: 1px solid rgba(184, 124, 79, 0.3); border-bottom: 1px solid rgba(184, 124, 79, 0.3);">
+                    «Постройка — это обещание, высеченное в камне и дереве. Обещание, что завтра вы будете сильнее, чем сегодня».
+                </div>
+
+                <div class="back-btn-container" style="text-align: center; margin-top: 40px;">
+                    <a href="mechanics.html" class="back-btn">Вернуться к Механикам</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

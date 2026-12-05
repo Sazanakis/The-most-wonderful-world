@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Движение за ход | Механики Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="cosmology.html">Мифология, Вера и Магия</a>
+                <a href="timeline.html">Летопись Окутана</a>
+                <a href="geography.html">География и Государства</a>
+                <a href="races.html">Расы и Народы</a>
+                <a href="factions.html">Фракции и Политика</a>
+                <a href="armies.html">Армии и Юниты</a>
+                <a href="organizations.html">Организации</a>
+                <a href="mechanics.html" class="active">Механики игры</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="mechanics.html" class="back-btn">Вернуться к Механикам</a>
+                </div>
+
+                <h1>Движение за ход</h1>
+                <div class="lore-subtitle">Правила перемещения войск и персонажей</div>
+
+                <div class="lore-quote">
+                    «Время не ждёт. Пока твои войска маршируют через перевал, враг уже может стоять у ворот твоей столицы. Каждый ход — на вес золота».
+                    <cite>— Из наставлений для начинающих лордов</cite>
+                </div>
+
+                <div class="toc-container">
+                    <div class="toc-title">Содержание</div>
+                    <ul class="toc-list">
+                        <li><a href="#sec-armies">Для армий</a></li>
+                        <li><a href="#sec-characters">Для персонажей</a></li>
+                    </ul>
+                </div>
+
+                <div class="lore-divider"></div>
+
+                <!-- РАЗДЕЛ 1: АРМИИ -->
+                <h3 id="sec-armies">Для армий</h3>
+                <p>Движение армии (или армий) игрока или НПС происходит по простому принципу: <strong>от поселения к поселению 1 ход</strong>, если нет препятствий.</p>
+
+                <p>В игре время течёт следующим образом:</p>
+                <ul>
+                    <li><strong>1 неделя = 1 ход.</strong></li>
+                    <li><strong>Обновление населения</strong> происходит каждые 4 недели (4 хода).</li>
+                </ul>
+
+                <p>Могут быть условия, которые позволят игроку или НПС пересекать больше территорий. Это могут быть чисто конные войска, а если говорить о море, то это попутное течение. Да, на море периодически будет обновляться течение.</p>
+
+                <div class="lore-divider"></div>
+
+                <!-- РАЗДЕЛ 2: ПЕРСОНАЖИ -->
+                <h3 id="sec-characters">Для персонажей</h3>
+                <p>Передвижение персонажей по карте происходит по тому же принципу, но для них эти передвижения — это целый геймплей, и если нет факторов, которые бы ускорили путь, то всё зависит от особенности подхода игрока.</p>
+
+                <div class="lore-divider"></div>
+
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="mechanics.html" class="back-btn">Вернуться к Механикам</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

@@ -12,32 +12,43 @@
         
         <!-- Боковое меню -->
         <aside class="lore-sidebar">
-            <div class="sidebar-title">📖 Анакия</div>
+            <div class="sidebar-title">Анакия</div>
             <nav class="lore-nav">
-                <a href="../index.html">🏠 Главная</a>
-                <a href="cosmology.html">🌌 Космогония</a>
-                <a href="timeline.html" class="active">⏳ Хронология</a>
-                <a href="#" class="dev-link">🌍 Мир Анакия</a>
-                <a href="#" class="dev-link">👤 Персонажи</a>
-                <a href="#" class="dev-link">🧬 Расы</a>
-                <a href="#" class="dev-link">🔮 Магия</a>
-                <a href="#" class="dev-link">🏛 Государства</a>
+                <a href="../index.html">Главная</a>
+                <a href="cosmology.html">Мифология, Вера и Магия</a>
+                <a href="timeline.html" class="active">Летопись Окутана</a>
+                <a href="geography.html">География и Государства</a>
+                <a href="races.html">Расы и Народы</a>
+                <a href="factions.html">Фракции и Политика</a>
+                <a href="armies.html">Армии и Юниты</a>
+                <a href="organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
             </nav>
         </aside>
 
         <!-- Основная область -->
         <main class="lore-main">
-            
             <article class="lore-article">
-                <h1>Хронология</h1>
+                
+                <h1>Летопись Окутана</h1>
                 <div class="lore-subtitle">Три великие эпохи мира Анакия</div>
 
-                <p>История этого мира окутана туманом времени. Летописцы разделили её на три великие эпохи, каждая из которых изменила облик сущего. Ниже приведены ключевые вехи, начиная с мифов о сотворении и заканчивая началом Великой Смуты.</p>
+                <div class="lore-quote">
+                    «История этого мира окутана туманом времени. Летописцы разделили её на три великие эпохи, каждая из которых изменила облик сущего. Ниже приведены ключевые вехи, начиная с мифов о сотворении и заканчивая началом Великой Смуты.»
+                </div>
 
-                <div class="lore-divider"></div>
+                <!-- СОДЕРЖАНИЕ -->
+                <div class="toc-container">
+                    <div class="toc-title">Содержание</div>
+                    <ul class="toc-list">
+                        <li><a href="#era-titans">Эра Титанов</a></li>
+                        <li><a href="#era-rebirth">Эра Возрождения</a></li>
+                        <li><a href="#era-mortals">Эра Смертных</a></li>
+                    </ul>
+                </div>
 
-                <h2>Эра Титанов</h2>
-                <p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">Мифическая эпоха, не имеющая точных дат.</p>
+                <!-- ЭРА ТИТАНОВ -->
+                <h2 id="era-titans" class="era-header">Эра Титанов <span class="era-subtitle">Мифическая эпоха, не имеющая точных дат</span></h2>
                 <ul>
                     <li>Рождение «Воли», «Судьбы», «Мира» и Бога.</li>
                     <li>Создание первых разумных существ — Титанов. Их истребление Прародителями.</li>
@@ -46,8 +57,8 @@
 
                 <div class="lore-divider"></div>
 
-                <h2>Эра Возрождения</h2>
-                <p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">1–2000 гг. Э.В.</p>
+                <!-- ЭРА ВОЗРОЖДЕНИЯ -->
+                <h2 id="era-rebirth" class="era-header">Эра Возрождения <span class="era-subtitle">1–2000 гг. Э.В.</span></h2>
                 <ul>
                     <li>Расцвет эльфийской цивилизации у Мировых Древ.</li>
                     <li>Гибель нескольких Мировых Древ в ходе древних войн.</li>
@@ -56,8 +67,8 @@
 
                 <div class="lore-divider"></div>
 
-                <h2>Эра Смертных</h2>
-                <p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">1–1598 гг. Э.С. (Текущая эпоха)</p>
+                <!-- ЭРА СМЕРТНЫХ -->
+                <h2 id="era-mortals" class="era-header">Эра Смертных <span class="era-subtitle">1–1598 гг. Э.С. (Текущая эпоха)</span></h2>
                 
                 <div class="timeline">
                     <div class="timeline-item">
@@ -126,7 +137,7 @@
 
                     <div class="timeline-item">
                         <div class="timeline-date">1546 г.</div>
-                        <div class="timeline-desc">Рождение Крикса Хелона («Молодого Орла»).</div>
+                        <div class="timeline-desc">Рождение <a href="kriks.html" class="timeline-link">Крикса Хелона</a> («Молодого Орла»).</div>
                     </div>
 
                     <div class="timeline-item">
@@ -144,10 +155,11 @@
                         <div class="timeline-desc">Рождение Эльзы Маркарн («Чёрной Девы»).</div>
                     </div>
 
+                    <!-- Ссылка на Крикса в ключевом событии -->
                     <div class="timeline-item">
                         <div class="timeline-date" style="color: #ff6b6b;">1597 г.</div>
                         <div class="timeline-title" style="color: #ff6b6b;">Смерть Крикса. Начало Смуты</div>
-                        <div class="timeline-desc">Последний царь династии умирает без наследников. Совет Регентов берёт власть в свои руки.</div>
+                        <div class="timeline-desc">Последний царь династии <a href="kriks.html" class="timeline-link">Крикс Хелон</a> умирает без наследников. Совет Регентов берёт власть в свои руки.</div>
                     </div>
 
                     <div class="timeline-item">
@@ -158,16 +170,15 @@
                 </div>
 
             </article>
-
         </main>
     </div>
 
-    <!-- Модальное окно-заглушка и скрипт для него (чтобы меню работало) -->
+    <!-- Модалка заглушка -->
     <div class="dev-modal-overlay" id="devModal">
         <div class="dev-modal-content">
             <span class="dev-modal-icon">📜</span>
             <h2>Свиток еще пишется</h2>
-            <p>Этот раздел энциклопедии пока находится в разработке. Летописцы усердно трудятся над его содержимым. Загляните сюда позже!</p>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
             <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
         </div>
     </div>
@@ -183,6 +194,5 @@
         function closeModal() { modal.classList.remove('active'); }
         modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
     </script>
-
 </body>
 </html>

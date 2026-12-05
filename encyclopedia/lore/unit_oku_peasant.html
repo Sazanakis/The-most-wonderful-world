@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Селяне-оку | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="cosmology.html">Мифология, Вера и Магия</a>
+                <a href="timeline.html">Летопись Окутана</a>
+                <a href="geography.html">География и Государства</a>
+                <a href="races.html">Расы и Народы</a>
+                <a href="factions.html">Фракции и Политика</a>
+                <a href="armies.html" class="active">Армии и Юниты</a>
+                <a href="organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Селяне-оку</h1>
+                <div class="lore-subtitle">или миряне-оку</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../images/units/oku_peasant.jpg" alt="Селяне-оку">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Оку — прирождённые воины, но не каждый из них носит меч. Это крестьяне, возделывающие рисовые поля, пастухи бизонов и деревенские ремесленники. Когда война приходит на их землю, они снимают со стен родовые нагинаты, доставшиеся от дедов, и выходят в поле. Их тела выше и крепче человеческих, но это не солдаты — это земледельцы, чья ярость питается не выучкой, а памятью о предках. В их жилах течёт кровь Титанов, и когда они встают плечом к плечу, древняя магия единства пробуждается, придавая им стойкость, необъяснимую для непосвящённых.</p>
+                        
+                        <div class="race-section-title" style="margin: 20px 0 10px 0;">Участие в войне</div>
+                        <p>Любой правитель, если он не дурак, любой ценой будет избегать призыва на войну селян или допускать их безащитность. Эти оку — буквально жизнь государства, поддерживающая экономику, сельское хозяйство, то есть продовольствие, а также строительство дорог и новых поселений. Их также набирают для строительства крепостей.</p>
+                        
+                        <ul>
+                            <li><strong>Мобилизация.</strong> В час нужды деревни собирают своё ополчение, если таков моральный компас жителей, не желающих отдавать на разграбление свои дома. Вооружившись вилами, косами, топорами и старыми мечами, селяне идут в бой не за славу, а за то, что им дорого.</li>
+                        </ul>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила (ближний бой)</td><td>3 (оку будут покрепче людей)</td></tr>
+                            <tr><td>Защита</td><td>2</td></tr>
+                            <tr><td>Боевой дух</td><td>2</td></tr>
+                            <tr><td>Цена найма</td><td>Бесплатно</td></tr>
+                            <tr><td>Цена содержания</td><td>100 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>100 мирян</td></tr>
+                            <tr><td>Условие найма</td><td>Доступны всем кланам Даё, как сторонникам независимости, так и лоялистам</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>1</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Укусить перед смертью»</strong><br>
+                            В критический момент, когда отступление невозможно, их боевой дух взлетает на <strong style="color: var(--gold-light);">+5</strong>. Селяне-оку и гоблины, ремесленники и пастухи, оторванные войной от земли. Их оружие — перекованные серпы, охотничьи луки, дубины и колья. Их броня — стёганые куртки и вера в то, что родной дом стоит того, чтобы за него умереть.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О Канонах | Механики Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="cosmology.html">Мифология, Вера и Магия</a>
+                <a href="timeline.html">Летопись Окутана</a>
+                <a href="geography.html">География и Государства</a>
+                <a href="races.html">Расы и Народы</a>
+                <a href="factions.html">Фракции и Политика</a>
+                <a href="armies.html">Армии и Юниты</a>
+                <a href="organizations.html">Организации</a>
+                <a href="mechanics.html" class="active">Механики игры</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="mechanics.html" class="back-btn">Вернуться к Механикам</a>
+                </div>
+
+                <h1>О Канонах</h1>
+                <div class="lore-subtitle">Каноничные и собственные фракции</div>
+
+                <div class="lore-quote">
+                    «История любит тех, кто её пишет. Но если ты не умеешь читать то, что было написано до тебя, твоя страница может стать последней».
+                    <cite>— Из наставлений для начинающих лордов</cite>
+                </div>
+
+                <div class="toc-container">
+                    <div class="toc-title">Содержание</div>
+                    <ul class="toc-list">
+                        <li><a href="#sec-canon">Каноны</a></li>
+                        <li><a href="#sec-custom">Собственные фракции</a></li>
+                    </ul>
+                </div>
+
+                <div class="lore-divider"></div>
+
+                <!-- РАЗДЕЛ 1 -->
+                <h3 id="sec-canon">Каноны</h3>
+                
+                <p>В этой РПГИ возможна игра за каноничные фракции.</p>
+                <p>Что же это такое? Это прописанные фракции, существующие в этом мире долгое время и повлиявшие на его становление.</p>
+                <p>Почти все каноничные фракции имеют большое влияние и силу, поэтому доверять таких гигантов, на которых строится основа игры, в руки, скажем, неопытного игрока — безумие и глупость. Поэтому желающие отыграть тот или иной канон должны будут соблюдать прописанный вектор действий, но со своим виденьем.</p>
+
+                <div class="lore-infobox" style="float: none; width: 100%; margin: 20px 0;">
+                    <h4>Известные каноничные фракции, доступные для игры:</h4>
+                    <ul>
+                        <li><strong>Клан Дакэта</strong></li>
+                        <li><strong>Горское княжество</strong></li>
+                        <li><strong>Графство Маркарн</strong></li>
+                        <li><strong>Союз Лепус</strong></li>
+                    </ul>
+                </div>
+
+                <div class="lore-divider"></div>
+
+                <!-- РАЗДЕЛ 2 -->
+                <h3 id="sec-custom">Собственные фракции</h3>
+
+                <p>Вы также можете создать свою собственную фракцию и отыгрывать её в данной игре. Но вы должны понимать, что такие фракции будут слабее канонов на старте, но это не означает, что ваша игра будет скучной и неинтересной.</p>
+                <p>Наоборот, у новой фракции будет иметься огромный простор для экспериментов и различных путей.</p>
+                <p>Вы должны понимать, что это игра не про раскраску карты. Это история, погружающая вас и десятки других игроков в атмосферу «Самого дивного мира».</p>
+
+                <div class="lore-divider"></div>
+
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="mechanics.html" class="back-btn">Вернуться к Механикам</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

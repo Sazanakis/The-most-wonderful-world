@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лесопилка | Постройки Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="cosmology.html">Мифология, Вера и Магия</a>
+                <a href="timeline.html">Летопись Окутана</a>
+                <a href="geography.html">География и Государства</a>
+                <a href="races.html">Расы и Народы</a>
+                <a href="factions.html">Фракции и Политика</a>
+                <a href="armies.html">Армии и Юниты</a>
+                <a href="organizations.html">Организации</a>
+                <a href="mechanics.html" class="active">Механики игры</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Хлебные крошки -->
+                <div class="building-breadcrumb">
+                    <a href="mechanics.html">Меню</a> » 
+                    <a href="mechanics.html">Механики</a> » 
+                    <a href="mech_buildings.html">Постройки</a> » 
+                    <a href="mech_buildings.html#sec-catalog">Каталог построек</a> » 
+                    Лесопилка
+                </div>
+
+                <!-- Заголовок -->
+                <div class="building-header-title">Лесопилка</div>
+
+                <!-- Картинка -->
+                <div class="building-main-image-container">
+                    <img src="../assets/images/buildings/lesopilka.jpg" alt="Лесопилка" onerror="this.src='https://via.placeholder.com/400x300?text=Лесопилка'">
+                </div>
+
+                <!-- Таблица характеристик -->
+                <table class="building-detail-table">
+                    <tr>
+                        <td>Тип</td>
+                        <td>Добыча Древесины</td>
+                    </tr>
+                    <tr>
+                        <td>Даёт</td>
+                        <td>+50 древесины/ход</td>
+                    </tr>
+                    <tr>
+                        <td>Стоимость</td>
+                        <td>
+                            <ul>
+                                <li>Дерева: 200</li>
+                                <li>Камня: 100</li>
+                                <li>Эрсов: 2500</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Улучшение</td>
+                        <td>
+                            <div class="upgrade-row-content">
+                                <span class="upgrade-arrow">➔</span>
+                                <img src="../assets/images/buildings/lesopilka_upgrade.jpg" alt="Улучшенная лесопилка" onerror="this.style.display='none'">
+                                <div>
+                                    <strong>Даёт:</strong> +100 древесины/ход.<br>
+                                    <strong>Стоимость:</strong> Дерева: 300, Камня: 160, Железа: 40, Эрсов: 4000.
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Время строительства</td>
+                        <td>3 ходов</td>
+                    </tr>
+                    <tr>
+                        <td>Фракции</td>
+                        <td>Все фракции</td>
+                    </tr>
+                </table>
+
+                <!-- Описание -->
+                <div class="building-description-block">
+                    <h4>Описание:</h4>
+                    <p><em>Как говорят: Если должным образом почитать кодема, мирного миками, то всякая провинция будет богата лесом.</em> Если вложить средства в развитие провинции, то лесорубы станут поставлять больше дерева, что позволит строить больше зданий. Прежде чем поваленный лес станет пригоден для строительства, он должен высохнуть и должным образом вылежаться. Свежий лес использовать тоже можно, однако он в процессе усушки деформируется, что сильно затрудняет работу плотников.</p>
+                </div>
+
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 40px;">
+                    <a href="mech_buildings.html" class="back-btn">← Назад к Каталогу</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

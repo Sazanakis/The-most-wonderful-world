@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Механики игры | Энциклопедия Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+    <style>
+        /* Локальные стили для темного меню механик */
+        .mech-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .mech-menu-card {
+            display: flex;
+            align-items: center;
+            background: rgba(30, 24, 18, 0.8);
+            border: 1px solid rgba(184, 124, 79, 0.4);
+            padding: 15px 20px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+        }
+        .mech-menu-card:hover {
+            background: rgba(50, 40, 30, 0.9);
+            border-color: var(--gold-light);
+            color: var(--gold-light);
+            transform: translateX(5px);
+            box-shadow: 0 0 15px rgba(184, 124, 79, 0.2);
+        }
+        .mech-menu-icon {
+            margin-right: 15px;
+            color: var(--gold-mid);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="cosmology.html">Мифология, Вера и Магия</a>
+                <a href="timeline.html">Летопись Окутана</a>
+                <a href="geography.html">География и Государства</a>
+                <a href="races.html">Расы и Народы</a>
+                <a href="factions.html">Фракции и Политика</a>
+                <a href="armies.html">Армии и Юниты</a>
+                <a href="organizations.html">Организации</a>
+                <a href="mechanics.html" class="active">Механики игры</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <h1>Механики игры</h1>
+                <div class="lore-subtitle">Свод правил и законов мира Анакия</div>
+
+                <div class="lore-quote">
+                    «Мир держится не только на мечах и магии, но и на законах, по которым эти мечи поднимаются. Пойми механику — и ты поймешь, как победить».
+                    <cite>— Из наставлений для начинающих лордов</cite>
+                </div>
+
+                <div class="lore-divider"></div>
+
+                <!-- СЕТКА МЕХАНИК -->
+                <div class="mech-menu-grid">
+                    
+                    <a href="mech_diplomacy.html" class="mech-menu-card">
+                        <span class="mech-menu-icon">01</span> Дипломатия
+                    </a>
+
+                    <a href="mech_province.html" class="mech-menu-card">
+                        <span class="mech-menu-icon">02</span> Управление провинцией
+                    </a>
+
+                    <a href="mech_corruption.html" class="mech-menu-card">
+                        <span class="mech-menu-icon">03</span> Коррупция
+                    </a>
+
+                    <a href="mech_army.html" class="mech-menu-card">
+                        <span class="mech-menu-icon">04</span> Управление армией
+                    </a>
+
+                    <a href="#" class="mech-menu-card dev-link">
+                        <span class="mech-menu-icon">05</span> Механика войны
+                    </a>
+
+                    <a href="#" class="mech-menu-card dev-link">
+                        <span class="mech-menu-icon">06</span> Движение за ход
+                    </a>
+
+                    <a href="#" class="mech-menu-card dev-link">
+                        <span class="mech-menu-icon">07</span> Постройки
+                    </a>
+
+                    <a href="#" class="mech-menu-card dev-link">
+                        <span class="mech-menu-icon">08</span> О Канонах
+                    </a>
+
+                    <a href="#" class="mech-menu-card dev-link">
+                        <span class="mech-menu-icon">09</span> Исследования
+                    </a>
+
+                    <a href="#" class="mech-menu-card dev-link">
+                        <span class="mech-menu-icon">10</span> Шпионаж и агентные войны
+                    </a>
+
+                    <a href="#" class="mech-menu-card dev-link">
+                        <span class="mech-menu-icon">11</span> Использование ИИ
+                    </a>
+
+                    <a href="#" class="mech-menu-card dev-link">
+                        <span class="mech-menu-icon">12</span> Малые феоды
+                    </a>
+
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

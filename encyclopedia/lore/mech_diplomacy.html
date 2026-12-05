@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дипломатия | Механики Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="cosmology.html">Мифология, Вера и Магия</a>
+                <a href="timeline.html">Летопись Окутана</a>
+                <a href="geography.html">География и Государства</a>
+                <a href="races.html">Расы и Народы</a>
+                <a href="factions.html">Фракции и Политика</a>
+                <a href="armies.html">Армии и Юниты</a>
+                <a href="organizations.html">Организации</a>
+                <a href="mechanics.html" class="active">Механики игры</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <div class="back-btn-container">
+                    <a href="mechanics.html" class="back-btn">Вернуться к Механикам</a>
+                </div>
+
+                <h1>Дипломатия</h1>
+                
+                <p>Без дипломатии в этом мире попросту невозможно, если вы не хотите остаться окружённым врагами.</p>
+
+                <div class="lore-divider"></div>
+
+                <h3>Общие правила</h3>
+                <ul>
+                    <li>Все переговоры и договоры между фракциями происходят только в рамках игровых механик. Личные сообщения между игроками для этого не используются.</li>
+                    <li>Любая дипломатическая миссия начинается с запроса администратору.</li>
+                </ul>
+
+                <h3>Порядок действий</h3>
+                <ol>
+                    <li><strong>Запрос админу.</strong> Игрок отписывает в своей теме или в сообщениях группы администратору о том, что высылает дипломата в другую фракцию.</li>
+                    <li><strong>Решение админа.</strong> Администратор либо одобряет миссию, либо даёт «красный цвет» и объясняет причину отказа в ролевом стиле.</li>
+                    <li><strong>Прибытие.</strong> После одобрения игрок пишет в тему игрока с которым будет вести диалог о прибытии посла.</li>
+                    <li><strong>Переговоры.</strong> Диалог ведётся в специально отведённом чате (или беседе) между представителями фракций.</li>
+                    <li><strong>Оформление соглашения.</strong> Достигнутые договорённости фиксируются в виде чётких пунктов.</li>
+                </ol>
+
+                <h3>Соглашения</h3>
+                <ul>
+                    <li><em>Публичные соглашения</em> — публикуются на стене ВПИ для всеобщего сведения.</li>
+                    <li><em>Секретные соглашения</em> — хранятся в специальном месте (определяемом администрацией). Другие игроки не должны о них знать, если только не раскроют через шпионаж или интриги.</li>
+                </ul>
+
+                <h3>Важно</h3>
+                <p>Успех переговоров зависит только от аргументов, уступок и репутации сторон, а также от решений администратора (при отказе в миссии). Однако могут быть исключения в виде шантажа, подкупа или магии, способной зачаровать разум.</p>
+
+                <div class="lore-divider"></div>
+
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="mechanics.html" class="back-btn">Вернуться к Механикам</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>
