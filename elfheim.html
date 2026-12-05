@@ -18,6 +18,7 @@
     <title>Княжество Эльфхейм – Самый дивный мир</title>
 	<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="css/faction-base.css">
+	<link rel="stylesheet" href="css/harem.css">
 </head>
 <body>
 
@@ -119,16 +120,22 @@
     <div class="faction-layout">
 
         <!-- ЛЕВАЯ КОЛОНКА -->
-        <aside class="faction-sidebar">
-            <div class="tabs-container">
-                <button class="tab-button" data-tab="council">
-                    <span class="tab-icon">🏛️</span>
-                    <span class="tab-label">Совет</span>
-                </button>
-                <button class="tab-button" data-tab="army">
-                    <span class="tab-icon">⚔️</span>
-                    <span class="tab-label">Армия</span>
-                </button>
+		<aside class="faction-sidebar">
+			<div class="tabs-container">
+				<button class="tab-button" data-tab="council">
+					<span class="tab-icon">🏛️</span>
+					<span class="tab-label">Совет</span>
+				</button>
+
+				<a href="harem.html" class="tab-button harem-link-btn">
+					<span class="tab-icon">💋</span>
+					<span class="tab-label">Гарем</span>
+				</a>
+
+				<button class="tab-button" data-tab="army">
+					<span class="tab-icon">⚔️</span>
+					<span class="tab-label">Армия</span>
+				</button>
                 <button class="tab-button active" data-tab="province">
                     <span class="tab-icon">🏘️</span>
                     <span class="tab-label">Провинции</span>
@@ -156,12 +163,33 @@
         <main class="faction-content-area">
 
     <!-- Содержимое вкладок без изменений -->
-    <div id="tab-council" class="tab-content">
-        <div id="housesContainer"></div>
-        <div style="margin-top: 20px;">
-            <button id="resetCouncilBtn" class="danger-btn">🔄 Сбросить Совет</button>
-        </div>
-    </div>
+	<div id="tab-council" class="tab-content">
+		<div id="housesContainer"></div>
+		<div style="margin-top: 20px;">
+			<button id="resetCouncilBtn" class="danger-btn">🔄 Сбросить Совет</button>
+		</div>
+
+		<!-- ===== ПОДРАЗДЕЛ ГАРЕМА: список дам + расходы ===== -->
+		<div class="harem-subsection" style="margin-top:30px;padding:20px;background:rgba(107,20,33,0.2);border:1px solid rgba(212,175,55,0.3);border-radius:10px;">
+		  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
+			<h3 style="color:#ffd966;font-family:'Cinzel',serif;margin:0;">💋 Гарем Катерины</h3>
+			<a href="harem.html" class="harem-btn" style="text-decoration:none;display:inline-block;">🔗 Открыть полный гарем</a>
+		  </div>
+		  <div style="display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap;">
+			<button onclick="importHaremFromFile()" class="harem-btn">📂 Импорт из файла</button>
+			<button onclick="exportHaremToFile()" class="harem-btn">💾 Экспорт в файл</button>
+		  </div>
+		  <div id="haremSubsectionContent">
+			<div style="color:#8a7a5a;font-style:italic;text-align:center;padding:20px;">Загрузка...</div>
+		  </div>
+		  <div id="haremUpkeepDisplay" style="margin-top:15px;padding:10px;background:rgba(0,0,0,0.3);border-radius:6px;display:none;">
+			<div style="display:flex;justify-content:space-between;align-items:center;">
+			  <span style="color:#d4c9b8;">⚔️ Общие расходы на гарем (списываются из казны при ходе):</span>
+			  <span style="color:#ffd966;font-family:'Cinzel',serif;font-size:1.2rem;font-weight:700;" id="haremTotalUpkeep">0 эрсов/ход</span>
+			</div>
+		  </div>
+		</div>
+	</div>
 
     <!-- Армия -->
     <div id="tab-army" class="tab-content">
@@ -531,6 +559,8 @@
 <script src="js/technologies.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/corruption.js"></script>
+<script src="js/harem.js"></script>
+<script src="js/harem-staff.js"></script>
 <script src="js/dlc_content.js"></script>
 <script src="js/secretary.js"></script>
 
@@ -669,7 +699,16 @@ function fullInit() {
                 if (!window.researchData.techQueue) window.researchData.techQueue = [];
                 if (!window.researchData.completedTechs) window.researchData.completedTechs = [];
             }
+            // ==========================================
+            // НОВЫЙ БЛОК: ЗАГРУЗКА ГАРЕМА
+            // ==========================================
+            if (data.haremData) {
+                window.haremData = data.haremData;
+            }
             
+            // Миграция после загрузки (если функция доступна)
+            if (typeof migrateHaremData === 'function') migrateHaremData();
+            // ==========================================
         } catch(e) { console.error("Ошибка загрузки:", e); }
     }
 
@@ -762,7 +801,7 @@ function fullInit() {
                     name: 'Голем-хранитель Эльфхейма',
                     race: 'Голем',
                     troopType: 'Осадная машина',
-                    count: 1,
+                    count: 2,
                     icon: 'golem.png',
                     gender: 'none',
                     upkeep: 0,
@@ -826,6 +865,7 @@ function fullInit() {
     console.log("✅ Инициализация Княжества Эльфхейм завершена");
 }
 
+
 function bindBasicEvents() {
     document.querySelectorAll('.tab-button').forEach(tab => {
         tab.addEventListener('click', function() {
@@ -846,15 +886,17 @@ function bindBasicEvents() {
             }
             if (tabId === 'council') {
                 if (typeof renderCouncil === 'function') renderCouncil();
+                // ✅ Только рендер подраздела из кэша, БЕЗ initHarem()
+                if (typeof renderHaremSubsection === 'function') renderHaremSubsection();
             }
             if (tabId === 'army') {
                 if (typeof renderArmy === 'function') renderArmy();
                 if (typeof renderAvailableUnits === 'function') renderAvailableUnits();
             }
-			if (tabId === 'trade') {
-				if (typeof initTradeData === 'function') initTradeData();
-				if (typeof refreshTradeUI === 'function') refreshTradeUI();
-			}
+            if (tabId === 'trade') {
+                if (typeof initTradeData === 'function') initTradeData();
+                if (typeof refreshTradeUI === 'function') refreshTradeUI();
+            }
             if (tabId === 'tech') {
                 if (typeof initTechData === 'function') initTechData();
             }
@@ -876,24 +918,24 @@ function bindBasicEvents() {
     });
 
     document.getElementById('addRaceBtn')?.addEventListener('click', () => { if (typeof addRace === 'function') addRace(); });
-	document.getElementById('taxRate')?.addEventListener('input', function() {
-		const val = parseFloat(this.value);
-		if (!isNaN(val) && val >= 0) {
-			window.peopleState.settings.taxRate = val;
-			if (typeof saveAllData === 'function') saveAllData();
-			if (typeof refreshPeopleUI === 'function') refreshPeopleUI();
-			if (typeof renderProvinceDashboard === 'function') renderProvinceDashboard();
-		}
-	});
-	document.getElementById('conscriptPercent')?.addEventListener('input', function() {
-		const val = parseFloat(this.value);
-		if (!isNaN(val) && val >= 0 && val <= 100) {
-			window.peopleState.settings.conscriptPercent = val;
-			if (typeof saveAllData === 'function') saveAllData();
-			if (typeof refreshPeopleUI === 'function') refreshPeopleUI();
-			if (typeof refreshRecruitmentLimits === 'function') refreshRecruitmentLimits();
-		}
-	});
+    document.getElementById('taxRate')?.addEventListener('input', function() {
+        const val = parseFloat(this.value);
+        if (!isNaN(val) && val >= 0) {
+            window.peopleState.settings.taxRate = val;
+            if (typeof saveAllData === 'function') saveAllData();
+            if (typeof refreshPeopleUI === 'function') refreshPeopleUI();
+            if (typeof renderProvinceDashboard === 'function') renderProvinceDashboard();
+        }
+    });
+    document.getElementById('conscriptPercent')?.addEventListener('input', function() {
+        const val = parseFloat(this.value);
+        if (!isNaN(val) && val >= 0 && val <= 100) {
+            window.peopleState.settings.conscriptPercent = val;
+            if (typeof saveAllData === 'function') saveAllData();
+            if (typeof refreshPeopleUI === 'function') refreshPeopleUI();
+            if (typeof refreshRecruitmentLimits === 'function') refreshRecruitmentLimits();
+        }
+    });
 
     // Сохранение игры
     document.getElementById('globalSaveBtn')?.addEventListener('click', () => {
@@ -1050,10 +1092,25 @@ function bindBasicEvents() {
     });
 }
 
-    document.addEventListener('DOMContentLoaded', function() {
-        if (typeof fullInit === 'function') fullInit();
-        if (typeof bindBasicEvents === 'function') bindBasicEvents();
-    });
+// ✅ Единственный вызов fullInit + bindBasicEvents (без гарема здесь)
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof fullInit === 'function') fullInit();
+    if (typeof bindBasicEvents === 'function') bindBasicEvents();
+});
+
+// ✅ Гарем на странице фракции: только чтение из кэша + первичный рендер
+(function () {
+    function bootHarem() {
+        if (window.__haremFactionBooted) return;   // анти-дубль
+        window.__haremFactionBooted = true;
+        if (typeof initHaremOnFactionPage === 'function') initHaremOnFactionPage();
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(bootHarem, 300); });
+    } else {
+        setTimeout(bootHarem, 300);
+    }
+})();
 </script>
 </body>
 </html>
