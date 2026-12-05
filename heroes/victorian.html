@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Викториан — Досье</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Nunito:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/character-card.css">
+<style>
+/* Токены :root из character-card.css (значения идентичны файлу) */
+:root{
+  --bg-deep:#0d0a08; --bg-panel:#1a1410; --bg-card:#221a13; --bg-soft:#2a2118;
+  --ink:#e6ddb3; --ink-soft:#cfc294; --ink-muted:#a89878; --ink-dim:#7a6a55;
+  --gold:#ffd966; --gold-dark:#b8943a; --gold-deep:#7a5f2a;
+  --rust:#b87c4f; --crimson:#7a2a24; --crimson-lt:#a83a30; --moss:#55645c;
+  --emerald:#8bc34a; --azure:#6ab0ff; --violet:#a87bff;
+  --line:rgba(184,124,79,0.35);
+  --line-soft:rgba(160,120,80,0.20);
+  --line-gold:rgba(255,217,102,0.45);
+  --line-strong:rgba(160,120,80,0.35);
+  --serif:'Cinzel',serif;
+  --softserif:'Cormorant Garamond',serif;
+  --sans:'Nunito',sans-serif;
+  --fs-tiny:11px; --fs-small:13px; --fs-base:16px;
+  --fs-large:18px; --fs-title:22px; --fs-h3:26px; --fs-h1:32px;
+  --grad-panel:      linear-gradient(180deg,rgba(42,33,24,0.7),rgba(20,15,10,0.85));
+  --grad-panel-soft: linear-gradient(180deg,rgba(42,33,24,0.5),rgba(26,20,16,0.6));
+  --grad-panel-deep: linear-gradient(180deg,rgba(42,33,24,0.75),rgba(24,18,13,0.85));
+  --grad-modal:      linear-gradient(180deg,#1f1c14 0%,#16120e 100%);
+  --grad-gold-btn:   linear-gradient(180deg,rgba(58,107,58,0.9),rgba(30,60,30,0.9));
+  --shadow-card:   0 8px 30px rgba(0,0,0,0.55);
+  --shadow-modal:  0 30px 80px rgba(0,0,0,0.95);
+  --shadow-sheet:  0 20px 60px rgba(0,0,0,0.85),inset 0 0 140px rgba(60,40,30,0.4);
+  --shadow-toast:  0 10px 32px rgba(0,0,0,0.75);
+  --backdrop:rgba(10,8,6,0.92);
+  --transition:0.25s ease;
+}
+</style>
+</head>
+<body data-hero-id="victorian">
+
+<div class="dossier-sheet">
+  <div class="save-indicator" id="saveIndicator">Сохранено</div>
+
+  <!-- ===== ПОРТРЕТ ===== -->
+  <div class="portrait-side">
+    <img src="../images/heroes/kael/viktorian.png" alt="Тернер Викториан Синт"
+         onerror="var f=['../images/heroes/kael/viktorian.png']">
+    <div class="side-star">✦</div>
+    <div class="side-quote" data-field="sideQuote"></div>
+    <div class="side-caption">
+      <b data-field="charName"></b>
+      <span data-field="charSubtitle"></span>
+      <i data-field="charMotto"></i>
+    </div>
+  </div>
+  <div class="gold-bar"></div>
+
+  <!-- ===== ОСНОВНАЯ ОБЛАСТЬ ===== -->
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="top-bar-left">
+        <div class="top-emblem">⚔</div>
+        <div class="top-title-block">
+          <b>Досье · Орден Странника</b>
+          <span data-field="topQuote"></span>
+        </div>
+      </div>
+
+      <div class="music-widget" id="musicWidget">
+        <button class="music-btn" id="musicPrevBtn" title="Предыдущий трек">⏮</button>
+        <button class="music-btn" id="musicPlayBtn" title="Играть / пауза">▶</button>
+        <button class="music-btn" id="musicNextBtn" title="Следующий трек">⏭</button>
+        <div class="music-track-info">
+          <b>Плейлист</b>
+          <span id="musicTrackName">—</span>
+        </div>
+        <button class="music-btn" id="musicListBtn" title="Список треков">☰</button>
+        <div class="music-track-list" id="musicTrackList"></div>
+        <audio id="musicAudio" preload="none"></audio>
+      </div>
+
+      <div class="top-actions">
+        <a class="top-action-btn" href="../heroes.html" title="К списку героев">🔙</a>
+        <button class="top-action-btn" id="saveBtn" title="Сохранить">💾</button>
+        <button class="top-action-btn" id="exportBtn" title="Экспорт в файл">📤</button>
+        <button class="top-action-btn" id="importBtn" title="Импорт из файла">📥</button>
+        <button class="top-action-btn danger" id="resetBtn" title="Сбросить карточку">🔄</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
+
+    <div class="pages-area">
+
+      <!-- ========== ОСНОВНОЕ ========== -->
+      <section class="page active" id="page-main">
+        <h1 class="page-title">Основное</h1>
+        <div class="page-subtitle">личность · происхождение · первое впечатление</div>
+        <div class="section-hint">Базовые сведения о персонаже. Все поля редактируются кликом. Статусы выбираются из выпадающих списков.</div>
+
+        <div class="dossier-grid">
+          <div class="dossier-signature">
+            <b aria-hidden="true"></b>
+            <span data-field="signName"></span>
+          </div>
+          <div class="dossier-meta">
+            <div class="dossier-row"><b>Имя</b><span data-field="charName"></span></div>
+            <div class="dossier-row"><b>Возраст</b><span data-field="age"></span></div>
+            <div class="dossier-row"><b>Пол</b><span data-field="gender"></span></div>
+            <div class="dossier-row"><b>Раса</b><span data-field="race"></span></div>
+            <div class="dossier-row"><b>Происхождение</b><span data-field="origin"></span></div>
+            <div class="dossier-row"><b>Род занятий</b><span data-field="occupation"></span></div>
+            <div class="dossier-row"><b>Роль</b><span data-field="role"></span></div>
+          </div>
+        </div>
+
+        <div class="collapsible-block" data-block-id="social">
+          <div class="collapsible-header">
+            <div class="collapsible-header-left">
+              <span class="collapsible-header-icon">👑</span>
+              <span class="collapsible-header-title">Социальный статус</span>
+              <span class="collapsible-header-hint">нажми, чтобы раскрыть</span>
+            </div>
+            <span class="collapsible-toggle">▶</span>
+          </div>
+          <div class="collapsible-body">
+            <div class="select-row">
+              <label for="socialOriginSelect">Происхождение</label>
+              <select class="status-select" id="socialOriginSelect"></select>
+            </div>
+            <div class="select-row">
+              <label for="socialCurrentSelect">Действующий статус</label>
+              <select class="status-select" id="socialCurrentSelect"></select>
+            </div>
+            <div class="select-row">
+              <label for="socialInheritSelect">Право наследования</label>
+              <select class="status-select" id="socialInheritSelect"></select>
+            </div>
+            <div class="bright-text" data-field="socialNote" style="margin-top:14px"></div>
+          </div>
+        </div>
+
+        <div class="collapsible-block" data-block-id="guild">
+          <div class="collapsible-header">
+            <div class="collapsible-header-left">
+              <span class="collapsible-header-icon">🛡</span>
+              <span class="collapsible-header-title">Статус в гильдии</span>
+              <span class="collapsible-header-hint">нажми, чтобы раскрыть</span>
+            </div>
+            <span class="collapsible-toggle">▶</span>
+          </div>
+          <div class="collapsible-body">
+            <div class="guild-block">
+              <div class="guild-header">
+                <div>
+                  <b>Гильдия авантюристов</b>
+                  <h4 id="guildRankTitle">—</h4>
+                </div>
+                <select class="status-select" id="guildRankSelect">
+                  <option value="none">— Не состоит —</option>
+                  <option value="copper">🟤 Медный</option>
+                  <option value="iron">⚙ Железный</option>
+                  <option value="steel">⚔ Стальной</option>
+                  <option value="silver">◈ Серебряный</option>
+                  <option value="gold">👑 Золотой</option>
+                </select>
+              </div>
+              <div class="guild-progress" id="guildProgressBlock">
+                <div class="guild-progress-label">
+                  <span>Прогресс до повышения</span>
+                  <span><input type="number" id="guildProgressInput" min="0"> / <input type="number" id="guildTotalInput" min="1"> заданий</span>
+                </div>
+                <div class="guild-progress-bar"><div class="guild-progress-fill" id="guildProgressFill"></div></div>
+              </div>
+              <div class="section-title">Привилегии</div>
+              <ul class="guild-privileges" id="guildPrivileges"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="impression-block">
+          <b>Первое впечатление</b>
+          <p data-field="impression"></p>
+        </div>
+
+        <div class="lore-text">
+          <p data-field="lore1"></p>
+          <p data-field="lore2"></p>
+        </div>
+      </section>
+
+      <!-- ========== ХАРАКТЕР ========== -->
+      <section class="page" id="page-persona">
+        <h1 class="page-title">Характер</h1>
+        <div class="page-subtitle">Темперамент · воля · привычки</div>
+        <div class="section-hint">Личность: ядро, поведение, внутренние конфликты. Всё редактируется.</div>
+
+        <div class="persona-hero">
+          <video class="hero-video" autoplay muted loop playsinline
+			     poster="../images/heroes/kael/character_poster.jpg">
+		  <source src="../videos/heroes/kael/viktorian2.webm" type="video/webm">
+		  </video>
+          <div>
+            <b>Ядро личности</b>
+            <h3 data-field="personaCoreTitle"></h3>
+            <p data-field="personaCoreText"></p>
+          </div>
+        </div>
+
+        <div class="persona-row">
+          <div class="persona-text">
+            <b data-field="personaOuterLabel"></b>
+            <h3 data-field="personaOuterTitle"></h3>
+            <p data-field="personaOuterText"></p>
+          </div>
+		  <video class="hero-video" autoplay muted loop playsinline
+				 poster="../images/heroes/kael/half_poster.jpg">
+			<source src="../videos/heroes/kael/viktorian.webm" type="video/webm">
+		  </video>
+        </div>
+
+        <div class="persona-row reverse">
+          <div class="persona-text">
+            <b data-field="personaConflictLabel"></b>
+            <h3 data-field="personaConflictTitle"></h3>
+            <p data-field="personaConflictText"></p>
+          </div>
+		  <video class="hero-video" autoplay muted loop playsinline
+				 poster="../images/heroes/kael/gaze_poster.jpg">
+			<source src="../videos/heroes/kael/viktorian3.webm" type="video/webm">
+		  </video>
+        </div>
+
+        <div class="notes-stack">
+          <div class="note-card"><b data-field="habitsLabel"></b><p data-field="habitsText"></p></div>
+          <div class="note-card"><b data-field="allowedLabel"></b><p data-field="allowedText"></p></div>
+          <div class="note-card"><b data-field="forbiddenLabel"></b><p data-field="forbiddenText"></p></div>
+        </div>
+      </section>
+
+      <!-- ========== ХАРАКТЕРИСТИКИ ========== -->
+      <section class="page" id="page-stats">
+        <h1 class="page-title">Характеристики</h1>
+        <div class="page-subtitle">боевые параметры · мана · удача</div>
+        <div class="section-hint">Каждая характеристика складывается из снаряжения, навыков, расы и событий. Значения редактируются — полоски обновляются автоматически. Источник и описание — тоже правятся кликом.</div>
+
+        <div class="section-title">Сводка боевого профиля <span class="inv-block-hint">итог</span></div>
+        <div class="bright-text" data-field="statsSummary"></div>
+
+        <div class="stats-grid" id="statsGrid" style="margin-top:18px"></div>
+      </section>
+
+      <!-- ========== ЗАКЛИНАНИЯ ========== -->
+      <section class="page" id="page-spells">
+        <h1 class="page-title">Заклинания</h1>
+        <div class="page-subtitle">магия · школы · стоимость</div>
+        <div class="section-hint">Список заклинаний. Клик по иконке — сменить эмодзи. Всё остальное редактируется. Крестик — удалить, внизу — добавить новое из библиотеки или создать своё.</div>
+        <div class="spells-list" id="spellsList"></div>
+        <button class="add-spell-btn" id="addSpellBtn">+ Добавить заклинание</button>
+      </section>
+
+      <!-- ========== ИНВЕНТАРЬ ========== -->
+      <section class="page" id="page-inventory">
+        <h1 class="page-title">Инвентарь</h1>
+        <div class="page-subtitle">снаряжение · кошелёк · припасы</div>
+        <div class="section-hint">Кошелёк хранит эрсы. 20 слотов инвентаря: клик по пустому — создать предмет (из библиотеки или вручную), по занятому — редактировать.</div>
+
+        <div class="wallet">
+          <div class="wallet-icon">💰</div>
+          <div>
+            <span class="wallet-label">Эрсы</span>
+            <input class="wallet-input" type="number" id="walletInput" min="0" step="1">
+          </div>
+        </div>
+
+        <div class="section-title">Снаряжение</div>
+
+        <div class="inventory-filters" id="inventoryFilters">
+          <button class="inv-filter-btn active" data-filter="all">📦 Все <span class="count">0</span></button>
+          <button class="inv-filter-btn" data-filter="weapon">⚔ Оружие <span class="count">0</span></button>
+          <button class="inv-filter-btn" data-filter="armor">🛡 Одежда <span class="count">0</span></button>
+          <button class="inv-filter-btn" data-filter="item">🎒 Предметы <span class="count">0</span></button>
+        </div>
+
+        <div id="inventoryGrid"></div>
+
+        <div class="section-title">Описания</div>
+        <div class="notes-stack" id="inventoryNotes"></div>
+      </section>
+
+      <!-- ========== ВНЕШНОСТЬ ========== -->
+      <section class="page" id="page-visual">
+        <h1 class="page-title">Внешность</h1>
+        <div class="page-subtitle">облик · палитра · moodboard</div>
+        <div class="stub-page-content">
+          <div class="stub-page-icon">🔧</div>
+          <h2>Раздел в разработке</h2>
+          <p>Мы уже работаем над этим разделом. Скоро здесь появится описание внешности, палитра и moodboard.</p>
+        </div>
+      </section>
+
+      <!-- ========== СВЯЗИ ========== -->
+      <section class="page" id="page-relations">
+        <h1 class="page-title">Связи</h1>
+        <div class="page-subtitle">род · спутники · враги</div>
+        <div class="stub-page-content">
+          <div class="stub-page-icon">🔧</div>
+          <h2>Раздел в разработке</h2>
+          <p>Мы уже работаем над этим разделом. Скоро здесь появится связная карта персонажа: род, спутники, враги.</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ===== НАВИГАЦИЯ ===== -->
+  <nav class="side-nav">
+    <button class="side-nav-btn active" data-page="main">
+      <span class="snb-num">01</span><span class="snb-icon">📜</span><span class="snb-label">Основное</span>
+    </button>
+    <button class="side-nav-btn" data-page="persona">
+      <span class="snb-num">02</span><span class="snb-icon">🎭</span><span class="snb-label">Характер</span>
+    </button>
+    <button class="side-nav-btn" data-page="stats">
+      <span class="snb-num">03</span><span class="snb-icon">⚔</span><span class="snb-label">Характеристики</span>
+    </button>
+    <button class="side-nav-btn" data-page="spells">
+      <span class="snb-num">04</span><span class="snb-icon">✨</span><span class="snb-label">Заклинания</span>
+    </button>
+    <button class="side-nav-btn" data-page="inventory">
+      <span class="snb-num">05</span><span class="snb-icon">🎒</span><span class="snb-label">Инвентарь</span>
+    </button>
+    <button class="side-nav-btn" data-stub-page="Внешность">
+      <span class="snb-num">06</span><span class="snb-icon">👁</span><span class="snb-label">Внешность</span>
+    </button>
+    <button class="side-nav-btn" data-stub-page="Связи">
+      <span class="snb-num">07</span><span class="snb-icon">⚜</span><span class="snb-label">Связи</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ===== ЗАГЛУШКА ===== -->
+<div class="stub-modal" id="stubModal">
+  <div class="stub-modal-box">
+    <button class="stub-modal-close" id="stubCloseBtn">✖</button>
+    <div class="stub-modal-icon">🔧</div>
+    <h3>Раздел в разработке</h3>
+    <p>Раздел <strong id="stubSectionName"></strong> — появится в ближайших обновлениях. Мы уже работаем над ним.</p>
+    <button class="edit-btn cancel" id="stubOkBtn">Понятно</button>
+  </div>
+</div>
+
+<script src="../js/heroes/storage.js"></script>
+<script src="../js/heroes/items.js"></script>
+<script src="../js/heroes/spells.js"></script>
+<script src="../js/heroes/render.js"></script>
+<script src="../js/heroes/core.js"></script>
+<script src="../js/heroes/victorian-data.js"></script>
+</body>
+</html>
