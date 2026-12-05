@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💋 Гарем Катерины | Эльфхейм</title>
+<link rel="stylesheet" href="css/faction-base.css">
+<link rel="stylesheet" href="css/harem.css">
+</head>
+<body>
+<div class="main-container">
+  <header class="global-header">
+    <div class="faction-badge">💋 Гарем Катерины</div>
+    <a href="elfheim.html" class="map-link-btn">⬅ К фракции</a>
+  </header>
+
+  <div class="harem-page">
+    <div class="harem-top-bar">
+      <div class="harem-top-title">
+        <h1>💋 Гарем Катерины</h1>
+        <p class="harem-subtitle">Управление дамами и расходами</p>
+      </div>
+      <div class="harem-top-stats">
+        <button class="harem-btn" onclick="importHaremFromFile()">📂 Импорт</button>
+        <button class="harem-btn" onclick="exportHaremToFile()">💾 Экспорт</button>
+        <button class="harem-btn" id="toggleConnBtn" onclick="toggleRelationsView()">🔗 Связи</button>
+        <button class="harem-btn" onclick="resetHaremData()" style="background:linear-gradient(135deg,#7a2a2a,#9a3a3a);border-color:#ff6b6b;">🔄 Сбросить</button>
+      </div>
+    </div>
+
+    <!-- Расписание -->
+    <div class="harem-schedule-section">
+      <div class="harem-tier-header" style="cursor:pointer;" onclick="toggleSchedule()">
+        <h2 class="harem-tier-title" style="color:#ff6b9d;">📅 Расписание визитов</h2>
+        <span class="harem-toggle-icon" id="scheduleToggleIcon">▶</span>
+      </div>
+      <div id="scheduleContainer" style="display:none;">
+        <div id="scheduleGrid"></div>
+        <div class="schedule-hint">💡 Расставьте дам на 7 дней. В свой день визита дама получает +5 ❤️ и +8 😊 при смене хода.</div>
+      </div>
+    </div>
+
+    <!-- Основной вид: иерархия -->
+    <div class="harem-container" id="haremContainer">
+      <div class="harem-tier" data-tier="favorite">
+        <div class="harem-tier-header" style="cursor:pointer;" onclick="toggleTier('favorite')">
+          <h2 class="harem-tier-title tier-favorite">💖 Фаворитка</h2>
+          <span class="harem-tier-count" id="countFavorite">0</span>
+          <span class="harem-toggle-icon" id="toggleFavorite">▼</span>
+        </div>
+        <div class="harem-tier-row" id="tierFavorite"></div>
+      </div>
+      <div class="harem-tier" data-tier="blessed">
+        <div class="harem-tier-header" style="cursor:pointer;" onclick="toggleTier('blessed')">
+          <h2 class="harem-tier-title tier-blessed">👑 Благословенные матери</h2>
+          <span class="harem-tier-count" id="countBlessed">0</span>
+          <span class="harem-toggle-icon" id="toggleBlessed">▼</span>
+        </div>
+        <div class="harem-tier-row" id="tierBlessed"></div>
+      </div>
+      <div class="harem-tier" data-tier="future">
+        <div class="harem-tier-header" style="cursor:pointer;" onclick="toggleTier('future')">
+          <h2 class="harem-tier-title tier-future">🌸 Будущие матери</h2>
+          <span class="harem-tier-count" id="countFuture">0</span>
+          <span class="harem-toggle-icon" id="toggleFuture">▼</span>
+        </div>
+        <div class="harem-tier-row" id="tierFuture"></div>
+      </div>
+    </div>
+
+    <!-- Раздел отношений (скрыт по умолчанию) -->
+    <div id="relationsView" class="relations-view" style="display:none;">
+      <div class="relations-header">
+        <h2>🔗 Отношения между дамами</h2>
+        <button class="harem-btn" onclick="hideRelationsView()">✖ Закрыть</button>
+      </div>
+      <div id="relationsPicker" class="relations-picker"></div>
+      <div id="relationsMain" class="relations-main"></div>
+    </div>
+
+    <!-- Персонал -->
+    <div class="harem-staff-section">
+      <div class="harem-tier-header" style="cursor:pointer;" onclick="toggleStaffSection()">
+        <h2 class="harem-tier-title" style="color:#6ab0ff;">🛡️ Персонал гарема</h2>
+        <span class="harem-toggle-icon" id="staffToggleIcon">▼</span>
+      </div>
+      <div id="staffContainer">
+        <div class="staff-group">
+          <div class="staff-group-head"><h3>🛡️ Охрана наложниц — рыцари (♂)</h3><span class="staff-group-cost" id="staffSecurityCost">0 эрсов/ход</span></div>
+          <div class="staff-slots" id="staffSecuritySlots"></div>
+        </div>
+        <div class="staff-group">
+          <div class="staff-group-head"><h3>📜 Ответственные за дела — дворянки (♀)</h3><span class="staff-group-cost" id="staffAffairsCost">0 эрсов/ход</span></div>
+          <div class="staff-slots" id="staffAffairsSlots"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== КОНТЕКСТ ЭЛЬФХЕЙМА ===== -->
+<script>
+  window.storageKey = 'unified_province_manager_elfheim';
+  window.currentFaction = 'elfheim';
+  window.factionTreasury = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(window.storageKey) || '{}');
+    if (saved.peopleState) window.peopleState = saved.peopleState;
+    if (typeof saved.factionTreasury === 'number') window.factionTreasury = saved.factionTreasury;
+  } catch(e) { console.warn('Контекст не загружен:', e); }
+  if (!window.peopleState) window.peopleState = { currentWeek: 1, currentMonth: 5, currentYear: 1598, totalTurns: 1 };
+</script>
+
+<script src="js/turn.js"></script>
+<script src="js/technologies.js"></script>
+<script src="js/harem.js"></script>
+<script src="js/harem-staff.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  initHarem();
+});
+</script>
+</body>
+</html>
