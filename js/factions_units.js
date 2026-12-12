@@ -187,7 +187,7 @@ const unitDatabase = {
 		faction: "order_ellada",
         special: "«Небесный гнев»",
         icon: "knights_inquisitors.png",
-        maxCount: 1,
+        maxCount: 2,
         hireTime: 4
     },
     "Онна-бугэйся": {
