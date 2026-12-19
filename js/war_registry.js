@@ -6,7 +6,7 @@
 // Карта читает состояние на САМУЮ СВЕЖУЮ дату в журналах.
 // ============================================================================
 // ============================================================================
-// war_registry.js v2.0 — мод выложен на гитхаб 16.10.2026
+// war_registry.js v2.0 — мод выложен на гитхаб 06.12.2026
 // ============================================================================
 
 // ---------- АВТО-МИГРАЦИЯ ----------
@@ -310,6 +310,8 @@ function removeSettlementFromFaction(fid, sid, newOwner, date) {
     if (!data || !data.provincesData) return;
 
     let found = false;
+    let lostSettlementName = null;   // ← НОВОЕ: сохраняем имя вне цикла
+
     for (let pid in data.provincesData) {
         const prov = data.provincesData[pid];
         if (!prov.settlements) continue;
@@ -317,6 +319,7 @@ function removeSettlementFromFaction(fid, sid, newOwner, date) {
         if (idx === -1) continue;
 
         const s = prov.settlements[idx];
+        lostSettlementName = s.name;   // ← НОВОЕ: запоминаем имя
 
         // === НОВОЕ: если у поселения есть annexedPopulation — вычитаем его из рас ===
         if (s.annexedPopulation && Array.isArray(s.annexedPopulation) && s.annexedPopulation.length > 0) {
@@ -352,7 +355,8 @@ function removeSettlementFromFaction(fid, sid, newOwner, date) {
             if (typeof refreshPeopleUI === 'function') refreshPeopleUI();
         }, 30);
         if (typeof addGlobalLog === 'function') {
-            addGlobalLog(`💀 Потеряно поселение «${s.name}» → ${newOwner || 'нейтрал'}.`, 'general');
+            // ← ИСПОЛЬЗУЕМ сохранённое имя, а не s.name
+            addGlobalLog(`💀 Потеряно поселение «${lostSettlementName}» → ${newOwner || 'нейтрал'}.`, 'general');
         }
     }
 }
