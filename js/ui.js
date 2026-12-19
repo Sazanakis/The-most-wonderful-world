@@ -1,7 +1,7 @@
 // ============================================================================
 // МОДУЛЬ 13: ui.js (версия 5.0 – полный экспорт/импорт с обновлением UI)
 // ============================================================================
-// загружено на гитхаб 26.09.26
+// загружено на гитхаб 06.12.2026
 // ========== 1. НАСТРОЙКА ВКЛАДОК ==========
 function setupTabs() {
     const tabs = document.querySelectorAll('.tab-button');
@@ -434,35 +434,102 @@ function bindGlobalEvents() {
 
 // ========== 5. ПОЛНЫЙ ЭКСПОРТ ВСЕХ ДАННЫХ ==========
 function exportAllData() {
+    // === ГАРЕМ: берём из памяти, если есть; иначе — из localStorage (на случай, если мы на странице фракции) ===
+    const haremForSave = (function () {
+        if (window.haremData && Array.isArray(window.haremData.members)) {
+            return window.haremData;
+        }
+        try {
+            const prev = JSON.parse(localStorage.getItem(window.storageKey || 'unified_province_manager') || '{}');
+            return prev.haremData || null;
+        } catch (e) {
+            return null;
+        }
+    })();
+
+    // === ОБЩИЕ РЕЕСТРЫ МИРА (не привязаны к одной фракции) ===
+    const worldOwnershipLog = (function () {
+        try { return JSON.parse(localStorage.getItem('world_ownership_log') || '[]'); }
+        catch (e) { return []; }
+    })();
+    const worldWarsLog = (function () {
+        try { return JSON.parse(localStorage.getItem('world_wars_log') || '[]'); }
+        catch (e) { return []; }
+    })();
+    const worldOccupations = (function () {
+        try { return JSON.parse(localStorage.getItem('world_occupations') || '[]'); }
+        catch (e) { return []; }
+    })();
+
     const allData = {
-        version: "3.0",
+        version: "3.1",
         exportDate: new Date().toISOString(),
+
+        // === ВРЕМЯ ===
         gameTime: {
             week: (typeof peopleState !== 'undefined') ? peopleState.currentWeek : 1,
             month: (typeof peopleState !== 'undefined') ? peopleState.currentMonth : 5,
             year: (typeof peopleState !== 'undefined') ? peopleState.currentYear : 1598
         },
-        factionTreasury: window.factionTreasury || 0,
-        armies: (typeof armies !== 'undefined') ? armies : [],
-        provincesData: (typeof provincesData !== 'undefined') ? provincesData : {},
+
+        // === ФРАКЦИЯ ===
+        currentFaction: (typeof currentFaction !== 'undefined') ? currentFaction : null,
+        currentCouncilFaction: (typeof currentCouncilFaction !== 'undefined') ? currentCouncilFaction : "clan_daketa",
         currentProvince: (typeof currentProvince !== 'undefined') ? currentProvince : "orochima",
+        factionTreasury: window.factionTreasury || 0,
+
+        // === ПРОВИНЦИИ И НАСЕЛЕНИЕ ===
+        provincesData: (typeof provincesData !== 'undefined') ? provincesData : {},
         peopleState: (typeof peopleState !== 'undefined') ? peopleState : {},
+
+        // === АРМИЯ И СОВЕТ ===
+        armies: (typeof armies !== 'undefined') ? armies : [],
+        factionCouncils: (typeof factionCouncils !== 'undefined') ? factionCouncils : {},
+
+        // === ТОРГОВЛЯ И МАРШРУТЫ ===
         globalTradeAgreements: (typeof globalTradeAgreements !== 'undefined') ? globalTradeAgreements : [],
         savedRoutes: (typeof savedRoutes !== 'undefined') ? savedRoutes : [],
-        researchData: (typeof researchData !== 'undefined') ? researchData : { researchers: { military: null, civil: null, unique: null }, techQueue: [], completedTechs: [] },
-        factionCouncils: (typeof factionCouncils !== 'undefined') ? factionCouncils : {},
-        currentCouncilFaction: (typeof currentCouncilFaction !== 'undefined') ? currentCouncilFaction : "clan_daketa",
-        currentFaction: (typeof currentFaction !== 'undefined') ? currentFaction : null
+
+        // === ТЕХНОЛОГИИ ===
+        researchData: (typeof researchData !== 'undefined')
+            ? researchData
+            : { researchers: { military: null, civil: null, unique: null }, techQueue: [], completedTechs: [] },
+
+        // === ВОЙНЫ И ОККУПАЦИИ (локальные копии фракции) ===
+        wars: (typeof window.wars !== 'undefined') ? window.wars : [],
+        warsAgainst: (typeof window.warsAgainst !== 'undefined') ? window.warsAgainst : [],
+        occupations: (typeof window.occupations !== 'undefined') ? window.occupations : [],
+
+        // === ГАРЕМ ===
+        haremData: haremForSave,
+
+        // === ОБЩИЕ РЕЕСТРЫ МИРА (опционально) ===
+        worldOwnershipLog: worldOwnershipLog,
+        worldWarsLog: worldWarsLog,
+        worldOccupations: worldOccupations
     };
 
     const jsonStr = JSON.stringify(allData, null, 2);
     const blob = new Blob([jsonStr], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `full_save_${new Date().toISOString().slice(0, 19)}.json`;
+    a.download = `full_save_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
-    addGlobalLog('💾 Полное сохранение игры выполнено.', 'general');
+
+    // Подсчёт для лога
+    const haremCount = haremForSave && Array.isArray(haremForSave.members) ? haremForSave.members.length : 0;
+    const warsCount = (allData.wars.length + allData.warsAgainst.length);
+    const occCount = allData.occupations.length;
+
+    addGlobalLog(
+        `💾 Полное сохранение игры выполнено. ` +
+        `Войн: ${warsCount}, оккупаций: ${occCount}, дам в гареме: ${haremCount}, ` +
+        `записей в реестре владений: ${worldOwnershipLog.length}, ` +
+        `записей в журнале войн: ${worldWarsLog.length}, ` +
+        `глобальных оккупаций: ${worldOccupations.length}.`,
+        'general'
+    );
 }
 function adaptOldSave(data) {
     console.log('🔄 Адаптация старого сохранения...');
@@ -581,7 +648,7 @@ function importAllData(file) {
             const adaptedData = adaptOldSave(data);
             console.log('🔄 Данные адаптированы:', adaptedData);
 
-            // Восстановление глобальных переменных
+            // === ВОССТАНОВЛЕНИЕ ГЛОБАЛЬНЫХ ПЕРЕМЕННЫХ ФРАКЦИИ ===
             if (adaptedData.factionTreasury !== undefined) window.factionTreasury = adaptedData.factionTreasury;
             if (adaptedData.armies) window.armies = adaptedData.armies;
             if (adaptedData.provincesData) window.provincesData = adaptedData.provincesData;
@@ -593,15 +660,53 @@ function importAllData(file) {
             if (adaptedData.currentCouncilFaction) window.currentCouncilFaction = adaptedData.currentCouncilFaction;
             if (adaptedData.currentFaction) window.currentFaction = adaptedData.currentFaction;
 
-            // Восстановление советов с преобразованием в экземпляры классов
+            // === ВОССТАНОВЛЕНИЕ ВОЙН И ОККУПАЦИЙ (локальные копии фракции) ===
+            if (Array.isArray(adaptedData.wars)) window.wars = adaptedData.wars;
+            if (Array.isArray(adaptedData.warsAgainst)) window.warsAgainst = adaptedData.warsAgainst;
+            if (Array.isArray(adaptedData.occupations)) window.occupations = adaptedData.occupations;
+
+            // === ВОССТАНОВЛЕНИЕ ГАРЕМА ===
+            if (adaptedData.haremData && Array.isArray(adaptedData.haremData.members)) {
+                window.haremData = adaptedData.haremData;
+                if (typeof migrateHaremData === 'function') migrateHaremData();
+                if (typeof saveHarem === 'function') saveHarem();
+                if (typeof renderHarem === 'function') renderHarem();
+                if (typeof renderSchedule === 'function') renderSchedule();
+                if (typeof renderHaremSubsection === 'function') renderHaremSubsection();
+            }
+
+            // === ВОССТАНОВЛЕНИЕ ОБЩИХ РЕЕСТРОВ МИРА ===
+            // Внимание: эти ключи общие для всех фракций в браузере.
+            // Если импортируете сохранение из другого браузера/устройства —
+            // они перезапишут текущее состояние мира.
+            if (Array.isArray(adaptedData.worldOwnershipLog) && adaptedData.worldOwnershipLog.length > 0) {
+                localStorage.setItem('world_ownership_log', JSON.stringify(adaptedData.worldOwnershipLog));
+                // Сбрасываем версию схемы, чтобы авто-миграция не удалила только что импортированный журнал
+                localStorage.removeItem('world_registry_schema_version');
+                console.log(`   🌍 Импортировано записей в журнал владений: ${adaptedData.worldOwnershipLog.length}`);
+            }
+            if (Array.isArray(adaptedData.worldWarsLog) && adaptedData.worldWarsLog.length > 0) {
+                localStorage.setItem('world_wars_log', JSON.stringify(adaptedData.worldWarsLog));
+                console.log(`   ⚔️ Импортировано записей в журнал войн: ${adaptedData.worldWarsLog.length}`);
+            }
+            if (Array.isArray(adaptedData.worldOccupations) && adaptedData.worldOccupations.length > 0) {
+                localStorage.setItem('world_occupations', JSON.stringify(adaptedData.worldOccupations));
+                console.log(`   🏴 Импортировано глобальных оккупаций: ${adaptedData.worldOccupations.length}`);
+            }
+
+            // === ВОССТАНОВЛЕНИЕ СОВЕТОВ (с преобразованием в экземпляры классов) ===
             if (adaptedData.factionCouncils && typeof FactionCouncil !== 'undefined') {
+                window.factionCouncils = window.factionCouncils || {};
                 for (let fid in adaptedData.factionCouncils) {
                     const councilData = adaptedData.factionCouncils[fid];
                     if (!(councilData instanceof FactionCouncil)) {
                         const council = new FactionCouncil(councilData.factionId, councilData.rulerName);
                         Object.assign(council, councilData);
-                        council.houses = councilData.houses.map(hData => {
-                            const house = new InfluentialHouse(hData.id, hData.name, hData.vassalType, hData.politicalFaction, hData.leaderName, hData.loyaltyToRuler);
+                        council.houses = (councilData.houses || []).map(hData => {
+                            const house = new InfluentialHouse(
+                                hData.id, hData.name, hData.vassalType,
+                                hData.politicalFaction, hData.leaderName, hData.loyaltyToRuler
+                            );
                             Object.assign(house, hData);
                             return house;
                         });
@@ -614,31 +719,30 @@ function importAllData(file) {
                 window.factionCouncils = adaptedData.factionCouncils;
             }
 
-            // Восстанавливаем дату
+            // === ВОССТАНОВЛЕНИЕ ИГРОВОЙ ДАТЫ ===
             if (adaptedData.gameTime && typeof peopleState !== 'undefined') {
                 peopleState.currentWeek = adaptedData.gameTime.week || 1;
                 peopleState.currentMonth = adaptedData.gameTime.month || 5;
                 peopleState.currentYear = adaptedData.gameTime.year || 1598;
             }
 
-            // Сохраняем в localStorage
+            // === СОХРАНЕНИЕ В LOCALSTORAGE ===
             if (typeof saveAllData === 'function') saveAllData();
 
-            // Принудительное обновление всех интерфейсов
+            // === ПРИНУДИТЕЛЬНОЕ ОБНОВЛЕНИЕ ВСЕХ ИНТЕРФЕЙСОВ ===
             if (typeof refreshPeopleUI === 'function') refreshPeopleUI();
-			// Синхронизируем инпуты настроек (налог, призыв) с импортированным состоянием
             if (typeof syncSettingsToInputs === 'function') syncSettingsToInputs();
             if (typeof refreshBuildingsUI === 'function') refreshBuildingsUI();
             if (typeof renderProvinceDashboard === 'function') renderProvinceDashboard();
             if (typeof renderArmy === 'function') renderArmy();
             if (typeof renderAvailableUnits === 'function') renderAvailableUnits();
-            
+
             // Инициализация технологий после адаптации
             if (typeof initTechData === 'function') {
                 console.log('🔧 Вызов initTechData после адаптации...');
                 initTechData();
             }
-            
+
             if (typeof initTradeData === 'function') initTradeData();
             if (typeof renderCouncil === 'function') renderCouncil();
             if (typeof renderCapturedSettlements === 'function') renderCapturedSettlements();
@@ -648,7 +752,16 @@ function importAllData(file) {
             if (typeof renderRoutes === 'function') renderRoutes();
             if (typeof redrawRoutes === 'function') redrawRoutes();
 
-            addGlobalLog("📂 Игра полностью загружена из файла.", 'general');
+            // === ЛОГ ===
+            const warsCount = ((window.wars || []).length + (window.warsAgainst || []).length);
+            const occCount = (window.occupations || []).length;
+            const haremCount = (window.haremData && Array.isArray(window.haremData.members)) ? window.haremData.members.length : 0;
+
+            addGlobalLog(
+                `📂 Игра полностью загружена из файла. ` +
+                `Войн: ${warsCount}, оккупаций: ${occCount}, дам в гареме: ${haremCount}.`,
+                'general'
+            );
             alert("✅ Игра загружена! Все данные восстановлены.");
         } catch(err) {
             console.error("Ошибка импорта:", err);

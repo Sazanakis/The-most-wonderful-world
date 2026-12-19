@@ -500,7 +500,49 @@ function addSettlementToFaction(fid, sid, fromFid, date, opts = {}) {
         }
     }
 }
-
+/**
+ * Создаёт пустую структуру хранилища для фракции, если её ещё нет в localStorage.
+ * Возвращает объект в том же формате, что и saveAllData() в turn.js.
+ */
+function createEmptyFactionStorage(fid) {
+    return {
+        factionId: fid || null,
+        currentFaction: fid || null,
+        currentProvince: null,
+        currentCouncilFaction: fid || null,
+        provincesData: {},
+        peopleState: {
+            settings: { taxRate: 1, conscriptPercent: 25, womenInArmy: false, poorPercent: 10 },
+            demography: { birthRate: 2, deathRate: 1 },
+            mobilization: { bonusPercent: 0, used10: 0, used25: 0, used40: 0 },
+            turnsSinceDemography: 0,
+            eventLog: [],
+            activeConstructionCount: 0,
+            maxConstructionSlots: 2,
+            currentWeek: 1,
+            currentMonth: 5,
+            currentYear: 1598,
+            corruption: { currentPercent: 1, turnsSinceLastGrowth: 0, agent: null },
+            tradeSettings: { tariffPercent: 5 }
+        },
+        armies: [],
+        factionCouncils: {},
+        globalTradeAgreements: [],
+        wars: [],
+        warsAgainst: [],
+        occupations: [],
+        savedRoutes: [],
+        factionTreasury: 0,
+        researchData: {
+            researchers: { military: null, civil: null, unique: null },
+            techQueue: [],
+            completedTechs: [],
+            pausedTechs: {}
+        },
+        haremData: null
+    };
+}
+window.createEmptyFactionStorage = createEmptyFactionStorage;
 // ---------- 7. СИНХРОНИЗАЦИЯ ПРИ ХОДЕ ----------
 /**
  * Вызывается после продвижения даты фракции.
