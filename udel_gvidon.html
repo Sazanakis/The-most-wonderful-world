@@ -47,8 +47,9 @@
     };
     window.FACTION_TO_RHETORIC = {
         clan_daketa: 'dayo', clan_date: 'dayo', county_markarn: 'loyal', county_vogelmark: 'loyal',
-        county_meyan: 'loyal', principality_gorski: 'proyurgan', regency_council: 'neutral', lepus_union: 'lepus',
-        county_dionia: 'loyal', order_varsiltaers: 'loyal', principality_lorein: 'neutral', udel_gvidon: 'neutral'
+        county_meyan: 'loyal', principality_gorski: 'proyurgan',  regency_council: 'neutral', lepus_union: 'lepus',
+        county_dionia: 'loyal', order_varsiltaers: 'loyal', principality_lorein: 'neutral', udel_gvidon: 'neutral',
+		county_ottergrund: 'proyurgan',
     };
 
     // ===== НАСТРОЙКИ УДЕЛА ГВИДОН =====
@@ -198,10 +199,6 @@
                     </div>
                 </div>
 
-                <div id="buildingsCatalogSection" class="stat-card" style="cursor:pointer;">
-                    <div class="flex-row" style="justify-content:space-between;" onclick="toggleCatalog()"><h3>📚 Каталог построек</h3><span id="catalogToggleIcon">▶</span></div>
-                    <div id="buildingsCatalogContent" style="display:none;"><div id="buildingsCatalog"></div></div>
-                </div>
                 <div class="log-panel" id="buildingsLogPanel"></div>
             </div>
             
@@ -312,13 +309,6 @@
 <script src="js/secretary.js"></script>
 
 <script>
-    function toggleCatalog() {
-        const content = document.getElementById('buildingsCatalogContent');
-        const icon = document.getElementById('catalogToggleIcon');
-        if (content.style.display === 'none') { content.style.display = 'block'; icon.textContent = '▼'; }
-        else { content.style.display = 'none'; icon.textContent = '▶'; }
-    }
-
     function resetFactionData() {
         if (!confirm('Полностью сбросить ВСЕ данные фракции?')) return;
         for (let i = localStorage.length - 1; i >= 0; i--) {

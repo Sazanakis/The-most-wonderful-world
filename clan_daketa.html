@@ -56,6 +56,7 @@
         county_vogelmark: 'loyal',
 		county_meyan: 'loyal',
         principality_gorski: 'proyurgan',
+		county_ottergrund: 'proyurgan',
         regency_council: 'neutral',
         lepus_union: 'lepus',
 		county_dionia: 'loyal',
@@ -292,16 +293,6 @@
             </div>
         </div>
 
-        <div id="buildingsCatalogSection" class="stat-card" style="cursor:pointer;">
-            <div class="flex-row" style="justify-content:space-between;" onclick="toggleCatalog()">
-                <h3>📚 Каталог построек</h3>
-                <span id="catalogToggleIcon">▶</span>
-            </div>
-            <div id="buildingsCatalogContent" style="display:none;">
-                <div id="buildingsCatalog"></div>
-            </div>
-        </div>
-
         <div class="log-panel" id="buildingsLogPanel"></div>
     </div>
 	<div id="tab-corruption" class="tab-content">
@@ -532,18 +523,6 @@
 
 <!-- ===== ИНИЦИАЛИЗАЦИЯ И ОБРАБОТЧИКИ ===== -->
 <script>
-    function toggleCatalog() {
-        const content = document.getElementById('buildingsCatalogContent');
-        const icon = document.getElementById('catalogToggleIcon');
-        if (content.style.display === 'none') {
-            content.style.display = 'block';
-            icon.textContent = '▼';
-        } else {
-            content.style.display = 'none';
-            icon.textContent = '▶';
-        }
-    }
-
 	function resetFactionData() {
 		if (!confirm('Полностью сбросить ВСЕ данные фракции?\n\n⚠️ Это также очистит:\n• Журнал владений поселений\n• Активные оккупации\n• Журнал войн\n• Синхронизацию с картой\n\nДействие необратимо.')) {
 			return;

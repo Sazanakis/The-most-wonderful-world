@@ -67,6 +67,7 @@
         county_vogelmark: 'loyal',
         county_meyan: 'loyal',
         principality_gorski: 'proyurgan',
+		county_ottergrund: 'proyurgan',
         regency_council: 'neutral',
         lepus_union: 'lepus',
         county_dionia: 'loyal',
@@ -298,16 +299,6 @@
                 <button id="addSettlementBtn">➕ Добавить деревню</button>
                 <button id="removeSettlementBtn">🗑️ Удалить последнюю</button>
                 <button id="resetProvinceBtn">🔄 Сбросить ресурсы</button>
-            </div>
-        </div>
-
-        <div id="buildingsCatalogSection" class="stat-card" style="cursor:pointer;">
-            <div class="flex-row" style="justify-content:space-between;" onclick="toggleCatalog()">
-                <h3>📚 Каталог построек</h3>
-                <span id="catalogToggleIcon">▶</span>
-            </div>
-            <div id="buildingsCatalogContent" style="display:none;">
-                <div id="buildingsCatalog"></div>
             </div>
         </div>
 
@@ -544,18 +535,6 @@
 
 <!-- ===== ИНИЦИАЛИЗАЦИЯ ===== -->
 <script>
-    function toggleCatalog() {
-        const content = document.getElementById('buildingsCatalogContent');
-        const icon = document.getElementById('catalogToggleIcon');
-        if (content.style.display === 'none') {
-            content.style.display = 'block';
-            icon.textContent = '▼';
-        } else {
-            content.style.display = 'none';
-            icon.textContent = '▶';
-        }
-    }
-
     function toggleAvailableTechs() {
         const content = document.getElementById('availableTechsContent');
         const icon = document.getElementById('availableTechsToggleIcon');

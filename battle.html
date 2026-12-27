@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поле боя</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#15180f;color:#eee;font:14px system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
+button,select,input[type=text]{background:#3a4230;color:#eee;border:1px solid #5c664c;border-radius:5px;padding:6px 10px;font:inherit}
+button{cursor:pointer}
+button:hover{background:#4c563f}
+button.on{background:#b98a2c;border-color:#f0c869}
+#bar{position:fixed;top:0;left:0;right:0;height:48px;display:flex;gap:6px;padding:8px;background:rgba(15,18,10,.9);overflow-x:auto;white-space:nowrap}
+#side{font-weight:bold;min-width:150px}
+#panel{position:fixed;top:48px;left:0;bottom:0;width:290px;background:rgba(15,18,10,.9);padding:8px;display:flex;flex-direction:column;gap:8px}
+#panel.hide,#help.hide,.tab.hide{display:none}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1}
+.tab{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1;overflow:auto}
+.tab label{display:block}
+.tab select,.tab input[type=text],.tab input[type=range]{width:100%}
+#list{overflow:auto;flex:1;min-height:80px;display:flex;flex-direction:column;gap:4px}
+#list button{text-align:left;line-height:1.35}
+#list small{color:#c9cdb8;display:block}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#info{position:fixed;right:8px;top:56px;width:350px;max-height:50vh;overflow:auto;background:rgba(15,18,10,.88);padding:10px;border-radius:6px;line-height:1.4}
+#info:empty{display:none}
+#info div{margin-bottom:6px}
+#help{position:fixed;right:8px;bottom:8px;width:350px;background:rgba(15,18,10,.92);padding:10px 14px;border-radius:6px;line-height:1.5}
+#msg{position:fixed;top:80px;left:50%;transform:translateX(-50%);font-size:24px;font-weight:bold;text-align:center;text-shadow:0 2px 6px #000;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar">
+  <button id="side"></button>
+  <button id="pause"></button>
+  <button id="speed">Скорость x1</button>
+  <button id="reset">Новые армии</button>
+  <button id="clear">Убрать отряды</button>
+  <button id="panelBtn">Панель</button>
+  <button id="helpBtn">Справка</button>
+  <button id="menuBtn" style="background:#5e3a22; border-color:#b87c4f;">🏠 В меню</button>
+</div>
+<div id="panel">
+  <div class="tabs"><button id="tabU" class="on">Отряды</button><button id="tabM">Поле</button></div>
+  <div class="tab" id="paneU">
+    <select id="faction"></select>
+    <input type="text" id="search" placeholder="Поиск по названию или типу">
+    <label><input type="checkbox" id="limit" checked> Учитывать maxCount</label>
+    <div id="list"></div>
+  </div>
+  <div class="tab hide" id="paneM">
+    <b>Новая карта</b>
+    <select id="size">
+      <option value="2400x1500">Обычная 2400 × 1500</option>
+      <option value="3600x2200">Большая 3600 × 2200</option>
+      <option value="4800x3000">Огромная 4800 × 3000</option>
+      <option value="6000x3600">Гигантская 6000 × 3600</option>
+    </select>
+    <label>Холмы: <span id="hillsV"></span>%<input type="range" id="hills" min="0" max="100" value="80"></label>
+    <label>Леса: <span id="woodsV"></span>%<input type="range" id="woods" min="0" max="100" value="45"></label>
+    <button id="map">Создать карту</button>
+    <b>Укрепления</b>
+    <div class="tools">
+      <button data-tool="barr">Баррикада</button>
+      <button data-tool="ditch">Ров</button>
+      <button data-tool="deep">Глубокий ров</button>
+      <button data-tool="erase">Ластик</button>
+    </div>
+    <label>Прочность секции: <span id="bhpV"></span><input type="range" id="bhp" min="200" max="4000" step="100" value="800"></label>
+    <b>Ландшафт</b>
+    <div class="tools">
+      <button data-tool="up">Поднять</button>
+      <button data-tool="down">Опустить</button>
+      <button data-tool="forest">Посадить лес</button>
+      <button data-tool="clear">Вырубить</button>
+    </div>
+    <label>Размер кисти: <span id="brushV"></span><input type="range" id="brush" min="20" max="300" step="10" value="60"></label>
+    <button id="wipe">Убрать все укрепления</button>
+  </div>
+</div>
+<div id="msg"></div>
+<div id="info"></div>
+<div id="help">
+  <b>Управление</b><br>
+  Tab: сменить сторону<br>
+  ЛКМ или рамка: выделить (Shift: добавить)<br>
+  ПКМ по земле: идти, по врагу: атаковать<br>
+  ПКМ с протяжкой: ширина и направление строя<br>
+  Юнит в панели, затем ЛКМ: поставить отряд<br>
+  Инструмент поля, затем протяжка ЛКМ: рисовать<br>
+  Esc или ПКМ: убрать инструмент<br>
+  Пробел: пауза, H: стоять, Ctrl+A: все отряды<br>
+  Delete: удалить выделенные отряды<br>
+  Колесо: масштаб, WASD или средняя кнопка: камера
+</div>
+<script src="js/factions_units.js"></script>
+<script>
+const PX = 4, FC = 20, OC = 10, CELL = 24, INF = 1e9;
+const MAX_SQUADS = 80, MAX_MEN = 8000;
+const SIDES = [{name:'Красные', col:'#d8402f', sel:'#ff9a80'}, {name:'Синие', col:'#2f6fd8', sel:'#8fc0ff'}];
+const DB = window.unitDatabase || {};
+const POOLS = window.RHETORIC_UNIT_POOLS || {};
+const FACTION_NAMES = {
+  regency:'Регентство', clan_daketa:'Клан Дакэта', clan_date:'Клан Датэ', order_ellada:'Орден Эллада',
+  order_varsiltaers:'Орден Варсильтаеров', county_vogelmark:'Графство Фогельмарк', county_ottergrund:'Графство Оттергрунд',
+  county_markarn:'Графство Маркарн', county_luun:'Графство Луун', elfheim:'Княжество Эльфхейм', county_meyan:'Графство Мейан',
+  county_dionia:'Графство Диония', county_skollfang:'Графство Сколльфанг', county_takania:'Графство Такания',
+  principality_lorein:'Княжество Лорейн', udel_holmgard:'Удел Холмгард'
+};
+
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+const bg = document.createElement('canvas'), bgx = bg.getContext('2d');
+const small = document.createElement('canvas'), smx = small.getContext('2d');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const vary = v => v * (0.85 + Math.random() * 0.3);
+
+let W, H, GW, GH, FW, FH, OW, OH, CW, CH;
+let heights, forest, ditch, barr, head, navCost;
+let next = new Int32Array(0), all = [], trees = [], barricades = [];
+let obst = false, navDirty = false;
+let squads = [], arrows = [], selected = new Set();
+let side = 0, paused = true, speed = 1, tool = null, unitKey = null, fought = false;
+const sideFaction = ['dayo', 'loyal'];
+const cam = {x:0, y:0, z:0.6};
+
+/* ---------- Характеристики из factions_units.js ---------- */
+function makeType(key, u) {
+  const tt = u.troopType || '', sp = u.special || '', ds = u.description || '';
+  const S = Number(u.strengthMelee ?? u.strength) || 1;
+  // Нормализация в файле копирует strength в strengthRanged, поэтому равные значения не означают стрелка
+  const R = u.strengthRanged > 0 && u.strengthRanged !== u.strength ? Number(u.strengthRanged) : 0;
+  const D = Number(u.defense) || 0, n = Math.max(1, u.countPerUnit || 100);
+  const t = {key, u, name:u.name || key, S, R, D, morale:Number(u.morale) || 1, n,
+    spd:32, size:5, sp:9, reach:9, charge:1.3, hpM:1, antiCav:1, cav:false, fly:false, splash:0, icon:'⚔'};
+  if (/воздушн/i.test(tt)) Object.assign(t, {spd:95, size:10, sp:22, reach:15, charge:2, hpM:1.6, fly:true, icon:'🦅'});
+  else if (/осадн/i.test(tt)) Object.assign(t, {spd:20, size:20, sp:34, reach:22, charge:1, hpM:2, splash:20, icon:'🗿'});
+  else if (/кавалер/i.test(tt)) {
+    Object.assign(t, {size:7, sp:13, reach:11, cav:true, icon:'🐎'});
+    if (/тяж[её]л/i.test(tt)) Object.assign(t, {spd:68, charge:2.8, hpM:1.5});
+    else if (/л[её]гк/i.test(tt)) Object.assign(t, {spd:88, charge:1.8, hpM:1.2});
+    else Object.assign(t, {spd:78, charge:2.3, hpM:1.35});
+  } else {
+    if (/тяж[её]л/i.test(tt)) t.spd = 26;
+    else if (/л[её]гк/i.test(tt)) t.spd = 38;
+    if (/пикин/i.test(tt)) Object.assign(t, {spd:28, reach:15, antiCav:2.2, icon:'🔱'});
+    else if (/алебард|нагинат/i.test(tt) || /копейщик| яри[ ,:]/i.test(ds)) Object.assign(t, {reach:12, antiCav:1.6, icon:'🔱'});
+    if (R > S) t.icon = '🏹';
+  }
+  if (/лепусид/i.test(u.race || '')) t.spd *= 1.15;
+  if (/алхим/i.test(sp)) t.splash = 14;
+  t.pierce = /арбалет/i.test(tt) || /пробитие/i.test(sp);
+  t.woods = /волчья/i.test(sp);
+  t.antiAir = /воздушных/i.test(sp);
+  t.bite = /укусить/i.test(sp);
+  // Малочисленные отряды состоят из более сильных бойцов
+  const power = Math.max(1, Math.sqrt(100 / n));
+  t.hits = Math.max(1, Math.round(power));
+  t.hp = (60 + D * 5) * t.hpM * power;
+  t.dmg = (10 + S * 1.6) * power / t.hits;
+  t.shot = (8 + R * 2) * power / t.hits;
+  t.range = R ? (/осадн/i.test(tt) ? 380 : R <= 2 ? 90 : 200 + R * 10) : 0;
+  t.ammo = R ? (R > S || t.splash ? 25 : 8) : 0;
+  t.files = clamp(Math.ceil(Math.sqrt(n * 4)), 1, Math.min(n, 50));
+  return t;
+}
+const TYPES = {};
+for (const k in DB) TYPES[k] = makeType(k, DB[k]);
+
+function factionUnits(f) {
+  if (f === 'all') return Object.keys(TYPES);
+  const pool = POOLS[f] ? POOLS[f].units : [];
+  return Object.keys(TYPES).filter(k => {
+    const u = DB[k];
+    return pool.includes(k) || (u.availableFactions || []).includes(f) || [].concat(u.faction || []).includes(f);
+  });
+}
+
+/* ---------- Карта ---------- */
+function makeNoise(seed) {
+  const hash = (x, y) => {
+    let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1274126177) | 0;
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  };
+  const value = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    let u = x - xi, v = y - yi;
+    u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
+  };
+  return (x, y, oct) => {
+    let s = 0, amp = 1, sum = 0;
+    for (let i = 0; i < oct; i++) { s += value(x, y) * amp; sum += amp; x *= 2; y *= 2; amp *= 0.45; }
+    return s / sum;
+  };
+}
+
+function generateMap() {
+  [W, H] = $('size').value.split('x').map(Number);
+  GW = W / PX; GH = H / PX; FW = W / FC; FH = H / FC; OW = W / OC; OH = H / OC;
+  CW = Math.ceil(W / CELL) + 2; CH = Math.ceil(H / CELL) + 2;
+  heights = new Float32Array(GW * GH);
+  forest = new Uint8Array(FW * FH);
+  ditch = new Uint8Array(OW * OH);
+  barr = new Uint16Array(OW * OH);
+  head = new Int32Array(CW * CH);
+  navCost = [new Float32Array(FW * FH), new Float32Array(FW * FH)];
+  barricades = []; trees = [];
+  const scale = Math.min(1, 4096 / W);
+  bg.width = W * scale; bg.height = H * scale;
+  bgx.setTransform(scale, 0, 0, scale, 0, 0);
+  small.width = GW; small.height = GH;
+
+  const seed = Math.random() * 1e9 | 0, hn = makeNoise(seed), fn = makeNoise(seed + 7919);
+  let lo = 9, hi = -9;
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const h = hn(x * PX / 420, y * PX / 420, 4);
+    heights[y * GW + x] = h;
+    lo = Math.min(lo, h); hi = Math.max(hi, h);
+  }
+  const hilly = $('hills').value / 100, woods = $('woods').value / 100;
+  for (let i = 0; i < heights.length; i++) heights[i] = 0.5 + ((heights[i] - lo) / (hi - lo) - 0.5) * hilly;
+  const edge = 0.82 - woods * 0.45;
+  if (woods > 0) for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+    const f = fn(x * FC / 230, y * FC / 230, 3);
+    if (Math.random() < (f > edge ? 0.9 : f > edge - 0.06 ? 0.35 : 0.008)) addTree(x, y);
+  }
+  trees.sort((a, b) => a.y - b.y);
+  paintTerrain(0, 0, W, H);
+  rebuildNav();
+}
+
+function addTree(cx, cy) {
+  forest[cy * FW + cx] = 1;
+  trees.push({x:(cx + Math.random()) * FC, y:(cy + Math.random()) * FC, r:7 + Math.random() * 6,
+    col:`hsl(${95 + Math.random() * 30},38%,${19 + Math.random() * 8}%)`});
+}
+function cutTrees(test) {
+  trees = trees.filter(t => !test(t));
+  forest.fill(0);
+  for (const t of trees) forest[(t.y / FC | 0) * FW + (t.x / FC | 0)] = 1;
+}
+
+function paintTerrain(x0, y0, x1, y1) {
+  const a = clamp(Math.floor(x0 / PX) - 2, 0, GW - 1), b = clamp(Math.floor(y0 / PX) - 2, 0, GH - 1);
+  const w = clamp(Math.ceil(x1 / PX) + 2, a + 1, GW) - a, h = clamp(Math.ceil(y1 / PX) + 2, b + 1, GH) - b;
+  const img = smx.createImageData(w, h);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const x = a + i, y = b + j, v = heights[y * GW + x], p = (j * w + i) * 4;
+    const r = heights[y * GW + Math.min(GW - 1, x + 1)], d = heights[Math.min(GH - 1, y + 1) * GW + x];
+    let light = 1 + clamp((r - v + d - v) * 9, -0.35, 0.35);
+    const lvl = Math.floor(v * 10);
+    if (Math.floor(r * 10) !== lvl || Math.floor(d * 10) !== lvl) light *= 0.84;
+    const t = ditch[(y * PX / OC | 0) * OW + (x * PX / OC | 0)];
+    img.data[p]     = (t === 2 ? 34 : t ? 96 : 70 + v * 105) * light;
+    img.data[p + 1] = (t === 2 ? 27 : t ? 74 : 100 + v * 50) * light;
+    img.data[p + 2] = (t === 2 ? 22 : t ? 46 : 48 + v * 38) * light;
+    img.data[p + 3] = 255;
+  }
+  smx.putImageData(img, a, b);
+  const X = a * PX, Y = b * PX, WW = w * PX, HH = h * PX;
+  bgx.save();
+  bgx.beginPath(); bgx.rect(X, Y, WW, HH); bgx.clip();
+  bgx.drawImage(small, a, b, w, h, X, Y, WW, HH);
+  for (const t of trees) {
+    if (t.x < X - 25 || t.y < Y - 25 || t.x > X + WW + 25 || t.y > Y + HH + 25) continue;
+    bgx.fillStyle = 'rgba(0,0,0,.28)';
+    bgx.beginPath(); bgx.arc(t.x + 4, t.y + 5, t.r, 0, 7); bgx.fill();
+    bgx.fillStyle = t.col;
+    bgx.beginPath(); bgx.arc(t.x, t.y, t.r, 0, 7); bgx.fill();
+    bgx.fillStyle = 'rgba(190,220,120,.15)';
+    bgx.beginPath(); bgx.arc(t.x - t.r * 0.3, t.y - t.r * 0.3, t.r * 0.5, 0, 7); bgx.fill();
+  }
+  bgx.restore();
+}
+
+const heightAt = (x, y) => heights[clamp(y / PX | 0, 0, GH - 1) * GW + clamp(x / PX | 0, 0, GW - 1)];
+const inForest = (x, y) => forest[clamp(y / FC | 0, 0, FH - 1) * FW + clamp(x / FC | 0, 0, FW - 1)] === 1;
+const oCell = (x, y) => clamp(y / OC | 0, 0, OH - 1) * OW + clamp(x / OC | 0, 0, OW - 1);
+const barrAt = (x, y) => barricades[barr[oCell(x, y)] - 1] || null;
+
+/* ---------- Укрепления и поиск пути ---------- */
+function rebuildNav() {
+  navDirty = false;
+  barr.fill(0);
+  barricades.forEach((b, i) => {
+    const c = Math.cos(b.a), s = Math.sin(b.a);
+    for (let u = -b.len / 2; u <= b.len / 2; u += 3) for (let v = -6; v <= 6; v += 3)
+      barr[oCell(b.x + c * u - s * v, b.y + s * u + c * v)] = i + 1;
+  });
+  obst = barricades.length > 0;
+  for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
+    const i = y * FW + x;
+    let deep = false, shallow = false;
+    const wall = [false, false];
+    for (let k = 0; k < 4; k++) {
+      const c = (y * 2 + (k >> 1)) * OW + x * 2 + (k & 1);
+      if (ditch[c] === 2) deep = true; else if (ditch[c]) shallow = true;
+      const b = barricades[barr[c] - 1];
+      if (b) wall[1 - b.side] = true;
+    }
+    if (deep) obst = true;
+    for (const s of [0, 1])
+      navCost[s][i] = deep ? 0 : 1 + (forest[i] ? 0.5 : 0) + (shallow ? 1.5 : 0) + (wall[s] ? 14 : 0);
+  }
+  for (const q of squads) if (q.moving) q.needField = true;
+}
+
+function buildField(q) {
+  q.needField = false;
+  const N = FW * FH, cost = navCost[q.side];
+  if (!q.field || q.field.length !== N) q.field = new Int32Array(N);
+  const dist = q.field.fill(INF);
+  const g = clamp(q.fy / FC | 0, 0, FH - 1) * FW + clamp(q.fx / FC | 0, 0, FW - 1);
+  dist[g] = 0;
+  const buckets = [[g]];
+  for (let d = 0; d < buckets.length; d++) {
+    const list = buckets[d];
+    if (!list) continue;
+    for (const c of list) {
+      if (dist[c] !== d) continue;
+      const cx = c % FW, cy = c / FW | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const x = cx + dx, y = cy + dy;
+        if ((!dx && !dy) || x < 0 || y < 0 || x >= FW || y >= FH) continue;
+        const n = y * FW + x;
+        if (!cost[n]) continue;
+        const nd = d + Math.round((dx && dy ? 14 : 10) * cost[n]);
+        if (nd < dist[n]) { dist[n] = nd; (buckets[nd] || (buckets[nd] = [])).push(n); }
+      }
+    }
+    buckets[d] = null;
+  }
+}
+
+// sd < 0: проверяется только глубокий ров
+function lineClear(x0, y0, x1, y1, sd) {
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 7);
+  for (let i = 1; i <= n; i++) {
+    const c = oCell(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n);
+    if (ditch[c] === 2) return false;
+    if (sd >= 0 && barr[c] && barricades[barr[c] - 1].side !== sd) return false;
+  }
+  return true;
+}
+
+function blocked(q, x, y) {
+  if (q.t.fly || q.routing) return false;
+  const c = oCell(x, y);
+  if (ditch[c] === 2) return true;
+  const b = barricades[barr[c] - 1];
+  return !!b && b.side !== q.side;
+}
+
+function buildBarricade(A, B) {
+  const len = Math.hypot(B.x - A.x, B.y - A.y), n = Math.max(1, Math.round(len / 30));
+  const a = len > 5 ? Math.atan2(B.y - A.y, B.x - A.x) : Math.PI / 2, part = len > 5 ? len / n : 30;
+  const hp = Number($('bhp').value);
+  for (let i = 0; i < n; i++) {
+    const k = len > 5 ? (i + 0.5) / n : 0;
+    const x = A.x + (B.x - A.x) * k, y = A.y + (B.y - A.y) * k;
+    if (x > 0 && y > 0 && x < W && y < H) barricades.push({x, y, a, len:part, hp, max:hp, side});
+  }
+  rebuildNav();
+}
+
+function brushRadius() {
+  const r = $('brush').value / 2;
+  return tool === 'ditch' || tool === 'deep' ? clamp(r, 12, 40) : r;
+}
+
+function applyBrush(x0, y0, x1, y1, dt) {
+  const r = brushRadius(), n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (r / 2)));
+  const spots = [];
+  if (tool === 'up' || tool === 'down') spots.push([x1, y1]);
+  else for (let i = 0; i <= n; i++) spots.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]);
+  const cells = (size, cols, rows, x, y, fn) => {
+    for (let cy = Math.max(0, Math.floor((y - r) / size)); cy <= Math.min(rows - 1, Math.floor((y + r) / size)); cy++)
+      for (let cx = Math.max(0, Math.floor((x - r) / size)); cx <= Math.min(cols - 1, Math.floor((x + r) / size)); cx++) {
+        const d = Math.hypot((cx + 0.5) * size - x, (cy + 0.5) * size - y);
+        if (d <= r) fn(cx, cy, d);
+      }
+  };
+  for (const [x, y] of spots) {
+    if (tool === 'ditch' || tool === 'deep') cells(OC, OW, OH, x, y, (cx, cy) => { ditch[cy * OW + cx] = tool === 'deep' ? 2 : 1; });
+    if (tool === 'erase') {
+      cells(OC, OW, OH, x, y, (cx, cy) => { ditch[cy * OW + cx] = 0; });
+      barricades = barricades.filter(b => Math.hypot(b.x - x, b.y - y) > r + 8);
+      navDirty = true;
+    }
+    if (tool === 'up' || tool === 'down') {
+      const k = (tool === 'up' ? 0.6 : -0.6) * dt;
+      cells(PX, GW, GH, x, y, (cx, cy, d) => {
+        const i = cy * GW + cx;
+        heights[i] = clamp(heights[i] + k * (1 - (d / r) ** 2), 0, 1);
+      });
+    }
+    if (tool === 'forest') cells(FC, FW, FH, x, y, (cx, cy) => {
+      if (!forest[cy * FW + cx] && !ditch[oCell((cx + 0.5) * FC, (cy + 0.5) * FC)] && Math.random() < 0.15) addTree(cx, cy);
+    });
+    if (tool === 'clear') cutTrees(t => Math.hypot(t.x - x, t.y - y) <= r);
+  }
+  if (tool === 'ditch' || tool === 'deep') cutTrees(t => ditch[oCell(t.x, t.y)] > 0);
+  if (navDirty) rebuildNav();
+  paintTerrain(Math.min(x0, x1) - r - 15, Math.min(y0, y1) - r - 15, Math.max(x0, x1) + r + 15, Math.max(y0, y1) + r + 15);
+}
+
+/* ---------- Отряды и строй ---------- */
+function slots(n, files, sp, x, y, a) {
+  const out = [], fx = Math.cos(a), fy = Math.sin(a), rx = -fy, ry = fx;
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / files), col = i % files, inRow = Math.min(files, n - row * files);
+    const o = (col - (inRow - 1) / 2) * sp;
+    out.push([x + rx * o - fx * row * sp, y + ry * o - fy * row * sp]);
+  }
+  return out;
+}
+
+function assignSlots(q) {
+  q.dirty = false;
+  if (!q.men.length) return;
+  const fx = Math.cos(q.a), fy = Math.sin(q.a), files = Math.min(q.files, q.men.length);
+  const men = q.men.slice().sort((m, n) => (n.x * fx + n.y * fy) - (m.x * fx + m.y * fy));
+  const pos = slots(men.length, files, q.t.sp, q.fx, q.fy, q.a);
+  for (let i = 0; i < men.length; i += files) {
+    const row = men.slice(i, i + files).sort((m, n) => (-m.x * fy + m.y * fx) - (-n.x * fy + n.y * fx));
+    row.forEach((m, k) => { m.tx = clamp(pos[i + k][0], 4, W - 4); m.ty = clamp(pos[i + k][1], 4, H - 4); });
+  }
+}
+
+function formAt(q, x, y, a, files) {
+  q.fx = clamp(x, 10, W - 10); q.fy = clamp(y, 10, H - 10); q.a = a;
+  if (files) q.files = files;
+  assignSlots(q);
+}
+
+function formHere(q, a) {
+  const depth = (Math.ceil(q.men.length / q.files) - 1) / 2 * q.t.sp;
+  formAt(q, q.cx + Math.cos(a) * depth, q.cy + Math.sin(a) * depth, a);
+  q.needField = true;
+}
+
+function newSquad(sd, key, x, y, a) {
+  const t = TYPES[key];
+  if (!t) return null;
+  if (squads.length >= MAX_SQUADS || squads.reduce((s, q) => s + q.men.length, 0) + t.n > MAX_MEN) {
+    say('Достигнут предел: ' + MAX_SQUADS + ' отрядов или ' + MAX_MEN + ' бойцов', 2500); return null;
+  }
+  const max = t.u.maxCount;
+  if ($('limit').checked && max && squads.filter(q => q.side === sd && q.t === t).length >= max) {
+    say('Лимит отрядов «' + t.name + '»: ' + max, 2500); return null;
+  }
+  const q = {side:sd, t, men:[], n0:t.n, fx:x, fy:y, a, files:t.files, cx:x, cy:y, target:null, shoot:null,
+    moving:false, holding:false, routing:false, morale:100, think:0, calm:99, dirty:false, kills:0,
+    field:null, needField:false, fieldT:0, still:0, lx:x, ly:y, bitten:false,
+    // Доля потерь, после которой отряд бежит; мораль 20 и выше не ломается
+    nerve:0.17 + t.morale * 0.048};
+  for (const [px, py] of slots(t.n, t.files, t.sp, x, y, a)) {
+    const hp = vary(t.hp);
+    q.men.push({q, x:clamp(px, 4, W - 4), y:clamp(py, 4, H - 4), tx:px, ty:py, hp, max:hp,
+      atk:vary(t.S), def:vary(t.D), dmg:vary(t.dmg), spd:t.spd * (0.95 + Math.random() * 0.1), ammo:t.ammo,
+      cd:Math.random() * 2, look:Math.random() * 0.3, en:null, run:0, bar:null, nav:0, wp:null,
+      dx:Math.cos(a), dy:Math.sin(a)});
+  }
+  squads.push(q);
+  updateCenter(q);
+  return q;
+}
+
+function updateCenter(q) {
+  if (!q.men.length) return;
+  let x = 0, y = 0;
+  for (const m of q.men) { x += m.x; y += m.y; }
+  q.cx = x / q.men.length; q.cy = y / q.men.length;
+}
+
+function clearArmies() {
+  squads = []; arrows = []; selected.clear(); fought = false; $('msg').textContent = '';
+}
+
+function defaultArmies() {
+  clearArmies();
+  for (const s of [0, 1]) {
+    const keys = factionUnits(sideFaction[s]).filter(k => !TYPES[k].bite), used = [];
+    const pick = test => {
+      const k = keys.find(k => !used.includes(k) && test(TYPES[k])) || keys.find(k => !used.includes(k)) || keys[0];
+      used.push(k);
+      return k;
+    };
+    const foot = t => !t.cav && !t.fly && !t.R;
+    const dir = s ? -1 : 1, x = s ? W / 2 + 550 : W / 2 - 550, a = s ? Math.PI : 0;
+    newSquad(s, pick(t => foot(t) && t.S >= 10), x, H / 2 - 120, a);
+    newSquad(s, pick(foot), x, H / 2 + 120, a);
+    newSquad(s, pick(t => foot(t) && t.antiCav > 1), x, H / 2 - 370, a);
+    newSquad(s, pick(t => t.R > t.S && !t.cav), x - dir * 130, H / 2, a);
+    newSquad(s, pick(t => t.cav), x - dir * 30, H / 2 + 390, a);
+  }
+}
+
+/* ---------- Бой ---------- */
+const cellX = x => clamp(Math.floor(x / CELL) + 1, 0, CW - 1);
+const cellY = y => clamp(Math.floor(y / CELL) + 1, 0, CH - 1);
+
+function buildGrid() {
+  all = [];
+  for (const q of squads) for (const m of q.men) all.push(m);
+  if (next.length < all.length) next = new Int32Array(all.length + 1000);
+  head.fill(-1);
+  all.forEach((m, i) => { const c = cellY(m.y) * CW + cellX(m.x); next[i] = head[c]; head[c] = i; });
+}
+
+function enemiesNear(x, y, sd, R) {
+  const out = [], x1 = cellX(x + R), y1 = cellY(y + R);
+  for (let cy = cellY(y - R); cy <= y1; cy++) for (let cx = cellX(x - R); cx <= x1; cx++)
+    for (let i = head[cy * CW + cx]; i >= 0; i = next[i]) {
+      const o = all[i];
+      if (o.q.side !== sd && o.hp > 0 && (o.x - x) ** 2 + (o.y - y) ** 2 < R * R) out.push(o);
+    }
+  return out;
+}
+
+function nearestEnemy(x, y, sd, R) {
+  let best = null, bd = R * R;
+  const x1 = cellX(x + R), y1 = cellY(y + R);
+  for (let cy = cellY(y - R); cy <= y1; cy++) for (let cx = cellX(x - R); cx <= x1; cx++)
+    for (let i = head[cy * CW + cx]; i >= 0; i = next[i]) {
+      const o = all[i];
+      if (o.q.side === sd || o.hp <= 0) continue;
+      const d = (o.x - x) ** 2 + (o.y - y) ** 2;
+      if (d < bd) { bd = d; best = o; }
+    }
+  return best;
+}
+
+function wound(d, dmg, byQ, rear) {
+  if (d.hp <= 0) return;
+  d.hp -= dmg;
+  fought = true;
+  d.q.calm = 0;
+  if (d.hp <= 0) {
+    byQ.kills++;
+    d.q.dirty = true;
+    d.q.morale -= 100 / (d.q.n0 * d.q.nerve) * (rear ? 1.5 : 1);
+    bgx.fillStyle = 'rgba(70,12,8,.55)';
+    bgx.fillRect(d.x - 3, d.y - 2, 6, 4);
+  }
+}
+
+function hitBarricade(b, dmg) {
+  b.hp -= dmg;
+  if (b.hp <= 0) navDirty = true;
+}
+
+function hitOne(m, e, charge) {
+  const t = m.q.t, et = e.q.t, dx = m.x - e.x, dy = m.y - e.y, d = Math.hypot(dx, dy) || 1;
+  let chance = 0.45 + (m.atk - e.def) * 0.03;
+  if (et.fly && !t.fly && t.antiCav === 1) chance -= 0.2;
+  if (Math.random() > clamp(chance, 0.12, 0.9)) return;
+  let k = charge * (0.7 + Math.random() * 0.6);
+  if (!t.fly && !et.fly) k *= 1 + clamp((heightAt(m.x, m.y) - heightAt(e.x, e.y)) * 6, -0.25, 0.35);
+  const rear = (e.dx * dx + e.dy * dy) / d < -0.3;
+  if (rear) k *= 1.5;
+  if (et.cav || et.fly) k *= t.antiCav;
+  if (t.cav && !t.woods && inForest(m.x, m.y)) k *= 0.6;
+  if (!et.fly && ditch[oCell(e.x, e.y)]) k *= 1.3;
+  wound(e, m.dmg * k, m.q, rear);
+}
+
+function strike(m, e) {
+  const t = m.q.t, charge = m.run > 1 ? t.charge : 1;
+  m.cd = 1.15 * (0.8 + Math.random() * 0.4);
+  m.q.calm = 0; m.run = 0;
+  hitOne(m, e, charge);
+  if (t.hits > 1) {
+    let n = t.hits - 1;
+    for (const o of enemiesNear(m.x, m.y, m.q.side, t.reach + 8)) {
+      if (n <= 0) break;
+      if (o !== e) { hitOne(m, o, charge); n--; }
+    }
+  }
+}
+
+function shootAt(m, target) {
+  const t = m.q.t;
+  let fired = false;
+  for (let i = 0; i < (t.splash ? 1 : t.hits); i++) {
+    const e = target.men[Math.random() * target.men.length | 0];
+    if (!e) return;
+    const d = Math.hypot(e.x - m.x, e.y - m.y);
+    if (d > t.range * (1.15 + (heightAt(m.x, m.y) - heightAt(e.x, e.y)) * 0.4)) continue;
+    const spread = 4 + d * 0.05;
+    arrows.push({x:m.x, y:m.y, tx:e.x + (Math.random() - 0.5) * spread * 2, ty:e.y + (Math.random() - 0.5) * spread * 2,
+      t:0, dur:0.3 + d / 260, q:m.q});
+    m.dx = (e.x - m.x) / (d || 1); m.dy = (e.y - m.y) / (d || 1);
+    fired = true;
+  }
+  if (fired) m.ammo--;
+  m.cd = (fired ? (t.pierce ? 4.2 : 3.2) : 0.8) * (0.8 + Math.random() * 0.4);
+}
+
+function landArrow(a) {
+  const t = a.q.t;
+  const damage = e => {
+    if (!e.q.t.fly) {
+      if (inForest(e.x, e.y) && Math.random() < 0.5) return;
+      const d = Math.hypot(a.x - e.x, a.y - e.y) || 1;
+      const b = barrAt(e.x + (a.x - e.x) / d * 14, e.y + (a.y - e.y) / d * 14);
+      if (b && Math.random() < 0.55) return;
+    }
+    let k = (0.7 + Math.random() * 0.6) * (1 - Math.min(20, e.def) * (t.pierce ? 0.5 : 1) / 30);
+    if (e.q.t.fly && t.antiAir) k *= 1.5;
+    wound(e, t.shot * k, a.q, false);
+  };
+  if (t.splash) {
+    enemiesNear(a.tx, a.ty, a.q.side, t.splash).slice(0, 12).forEach(damage);
+    const b = barrAt(a.tx, a.ty);
+    if (b && b.side !== a.q.side) hitBarricade(b, t.shot * 4);
+  } else {
+    const e = nearestEnemy(a.tx, a.ty, a.q.side, 7);
+    if (e) damage(e);
+  }
+}
+
+function tryMove(m, x, y) {
+  const q = m.q;
+  x = q.routing ? x : clamp(x, 3, W - 3); y = clamp(y, 3, H - 3);
+  if (!obst || !blocked(q, x, y) || blocked(q, m.x, m.y)) { m.x = x; m.y = y; return; }
+  const b = barrAt(x, y);
+  if (b && b.side !== q.side) m.bar = b;
+  if (!blocked(q, x, m.y)) m.x = x;
+  else if (!blocked(q, m.x, y)) m.y = y;
+}
+
+function walk(m, x, y, dt, mult) {
+  const t = m.q.t, dx = x - m.x, dy = y - m.y, d = Math.hypot(dx, dy);
+  if (d < 1.5) { m.run = 0; return; }
+  const ux = dx / d, uy = dy / d;
+  let v = m.spd * mult;
+  m.run += dt;
+  if (!t.fly) {
+    v *= clamp(1 - (heightAt(m.x + ux * 12, m.y + uy * 12) - heightAt(m.x, m.y)) * 6, 0.5, 1.25);
+    if (!t.woods && inForest(m.x, m.y)) v *= t.cav ? 0.4 : 0.65;
+    const c = oCell(m.x, m.y);
+    if (ditch[c]) { v *= t.cav ? 0.25 : 0.35; m.run = 0; }
+    if (barr[c]) { v *= 0.35; m.run = 0; }
+  }
+  const s = Math.min(d, v * dt);
+  m.dx = ux; m.dy = uy;
+  tryMove(m, m.x + ux * s, m.y + uy * s);
+}
+
+function nextCell(m) {
+  const f = m.q.field, cx = clamp(m.x / FC | 0, 0, FW - 1), cy = clamp(m.y / FC | 0, 0, FH - 1);
+  let best = f[cy * FW + cx], wp = null;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const x = cx + dx, y = cy + dy;
+    if ((!dx && !dy) || x < 0 || y < 0 || x >= FW || y >= FH) continue;
+    const d = f[y * FW + x];
+    if (d >= best) continue;
+    const px = (x + 0.5) * FC, py = (y + 0.5) * FC;
+    if (lineClear(m.x, m.y, px, py, -1)) { best = d; wp = [px, py]; }
+  }
+  return wp;
+}
+
+function goSlot(m, dt) {
+  const q = m.q;
+  if (obst && !q.t.fly && q.field && !q.needField) {
+    m.nav -= dt;
+    if (m.nav <= 0 || (m.wp && Math.hypot(m.wp[0] - m.x, m.wp[1] - m.y) < 6)) {
+      m.nav = 0.25 + Math.random() * 0.1;
+      m.wp = lineClear(m.x, m.y, m.tx, m.ty, q.side) ? null : nextCell(m);
+    }
+  } else m.wp = null;
+  if (m.wp) walk(m, m.wp[0], m.wp[1], dt, 1);
+  else walk(m, m.tx, m.ty, dt, 1);
+}
+
+function separate(m) {
+  const t = m.q.t, R = t.size / 2 + 6, x1 = cellX(m.x + R), y1 = cellY(m.y + R);
+  let px = 0, py = 0;
+  for (let cy = cellY(m.y - R); cy <= y1; cy++) for (let cx = cellX(m.x - R); cx <= x1; cx++)
+    for (let i = head[cy * CW + cx]; i >= 0; i = next[i]) {
+      const o = all[i];
+      if (o === m || o.hp <= 0 || o.q.t.fly !== t.fly) continue;
+      const min = (t.size + o.q.t.size) / 2 + 1, dx = m.x - o.x, dy = m.y - o.y, d2 = dx * dx + dy * dy;
+      if (d2 >= min * min) continue;
+      const d = Math.sqrt(d2);
+      if (d < 0.01) { px += Math.random() - 0.5; py += Math.random() - 0.5; continue; }
+      px += dx / d * (min - d) * 0.35; py += dy / d * (min - d) * 0.35;
+    }
+  if (px || py) {
+    const old = m.bar;
+    tryMove(m, m.x + clamp(px, -2, 2), m.y + clamp(py, -2, 2));
+    m.bar = old;
+  }
+}
+
+function thinkSquad(q, dt) {
+  updateCenter(q);
+  q.calm += dt; q.fieldT -= dt;
+  if (q.routing) return;
+  if (q.calm > 5) {
+    const cap = 100 - 60 * (1 - q.men.length / q.n0) / q.nerve;
+    if (q.morale < cap) q.morale = Math.min(cap, q.morale + 1.5 * dt);
+  }
+  if (q.t.bite && !q.bitten && q.morale <= 25) { q.bitten = true; q.morale += 25; }
+  if (q.morale <= 0 && q.t.morale < 20) {
+    q.routing = true; q.target = null; q.shoot = null; selected.delete(q);
+    for (const o of squads)
+      if (o !== q && o.side === q.side && !o.routing && Math.hypot(o.cx - q.cx, o.cy - q.cy) < 250) o.morale -= 80 / (o.t.morale + 4);
+    return;
+  }
+  q.think -= dt;
+  if (q.think > 0) return;
+  q.think = 0.6;
+  if (q.moving && !q.target) {
+    let s = 0;
+    for (const m of q.men) s += Math.hypot(m.tx - m.x, m.ty - m.y);
+    q.still = Math.hypot(q.cx - q.lx, q.cy - q.ly) < 2 ? q.still + 1 : 0;
+    q.lx = q.cx; q.ly = q.cy;
+    if (s / q.men.length < 8 || q.still > 8) q.moving = false;
+  }
+  const hasAmmo = q.t.range > 0 && q.men.some(m => m.ammo > 0);
+  if (q.target && (q.target.routing || !q.target.men.length)) {
+    q.target = null; q.holding = false; q.moving = false;
+    formHere(q, q.a);
+  }
+  if (q.target) {
+    const t = q.target, a = Math.atan2(t.cy - q.cy, t.cx - q.cx);
+    if (hasAmmo && Math.hypot(t.cx - q.cx, t.cy - q.cy) < q.t.range * 0.85) {
+      if (!q.holding) { q.holding = true; formHere(q, a); }
+    } else {
+      q.holding = false;
+      formAt(q, t.cx, t.cy, a);
+      if (q.fieldT <= 0) { q.fieldT = 2; q.needField = true; }
+    }
+  } else if (q.dirty && q.calm > 3) assignSlots(q);
+
+  q.shoot = null;
+  if (hasAmmo && (!q.moving || q.holding)) {
+    if (q.target) { if (q.holding) q.shoot = q.target; }
+    else {
+      let bd = q.t.range;
+      for (const o of squads) {
+        if (o.side === q.side || o.routing) continue;
+        const d = Math.hypot(o.cx - q.cx, o.cy - q.cy);
+        if (d < bd) { bd = d; q.shoot = o; }
+      }
+    }
+  }
+}
+
+function step(dt) {
+  buildGrid();
+  for (const q of squads) thinkSquad(q, dt);
+  if (obst) {
+    // Не более двух расчётов пути за шаг, чтобы игра не подтормаживала
+    let n = 2;
+    for (const q of squads) if (n && q.needField && !q.t.fly && !q.routing) { buildField(q); n--; }
+  }
+  for (const m of all) {
+    if (m.hp <= 0) continue;
+    const q = m.q, t = q.t;
+    m.cd -= dt; m.bar = null;
+    if (q.routing) {
+      walk(m, q.side ? W + 60 : -60, m.y, dt, 1.15);
+      separate(m);
+      if (m.x < 0 || m.x > W) { m.hp = 0; q.dirty = true; }
+      continue;
+    }
+    const marching = q.moving && !q.target;
+    m.look -= dt;
+    if (m.look <= 0) {
+      m.look = 0.2 + Math.random() * 0.15;
+      m.en = nearestEnemy(m.x, m.y, q.side, marching ? t.reach + 10 : 55);
+      if (m.en && obst && !t.fly && Math.hypot(m.en.x - m.x, m.en.y - m.y) > t.reach + 8 &&
+        !lineClear(m.x, m.y, m.en.x, m.en.y, -1)) m.en = null;
+    }
+    if (m.en && m.en.hp <= 0) m.en = null;
+    const e = m.en;
+    let close = false;
+    if (e) {
+      const dx = e.x - m.x, dy = e.y - m.y, d = Math.hypot(dx, dy) || 1;
+      close = d <= t.reach + (e.q.t.size - 5) / 2;
+      if (close && m.cd <= 0) strike(m, e);
+      if (marching) goSlot(m, dt);
+      else if (close) { m.dx = dx / d; m.dy = dy / d; }
+      else walk(m, e.x, e.y, dt, 1.1);
+    } else {
+      if (Math.hypot(m.tx - m.x, m.ty - m.y) > 3) goSlot(m, dt);
+      else { m.run = 0; m.dx = Math.cos(q.a); m.dy = Math.sin(q.a); }
+      if (q.shoot && m.ammo > 0 && m.cd <= 0) shootAt(m, q.shoot);
+    }
+    if (m.bar && !close && m.cd <= 0) {
+      m.cd = 1.15 * (0.8 + Math.random() * 0.4);
+      q.still = 0;
+      hitBarricade(m.bar, m.dmg * t.hits * (t.cav ? 0.5 : 1));
+    }
+    separate(m);
+  }
+  for (const a of arrows) {
+    a.t += dt;
+    if (a.t >= a.dur) { a.done = true; landArrow(a); }
+  }
+  arrows = arrows.filter(a => !a.done);
+  if (navDirty) { barricades = barricades.filter(b => b.hp > 0); rebuildNav(); }
+  for (const q of squads) if (q.dirty) q.men = q.men.filter(m => m.hp > 0);
+  if (squads.some(q => !q.men.length)) {
+    squads = squads.filter(q => q.men.length);
+    for (const q of selected) if (!q.men.length) selected.delete(q);
+  }
+  if (fought) {
+    const alive = [0, 1].map(s => squads.some(q => q.side === s && !q.routing));
+    if (!alive[0] || !alive[1]) {
+      fought = false;
+      say(alive[0] ? 'Победили красные!' : alive[1] ? 'Победили синие!' : 'Ничья!', 8000);
+    }
+  }
+}
+
+/* ---------- Приказы ---------- */
+function orderMove(q, x, y, a, files) {
+  q.target = null; q.holding = false; q.moving = true; q.think = 0; q.still = 0; q.needField = true;
+  for (const m of q.men) { m.look = 0; m.nav = 0; m.wp = null; }
+  formAt(q, x, y, a, files);
+}
+
+function orderGroup(p) {
+  const list = [...selected], e = squadAt(p, 1 - side);
+  if (e) {
+    for (const q of list) { q.target = e; q.moving = true; q.holding = false; q.think = 0; q.fieldT = 0; }
+    return;
+  }
+  const gx = list.reduce((s, q) => s + q.cx, 0) / list.length, gy = list.reduce((s, q) => s + q.cy, 0) / list.length;
+  const a = Math.atan2(p.y - gy, p.x - gx);
+  for (const q of list) orderMove(q, p.x + q.cx - gx, p.y + q.cy - gy, a);
+}
+
+function linePlan(A, B) {
+  const len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+  const rx = (B.x - A.x) / len, ry = (B.y - A.y) / len, a = Math.atan2(-rx, ry);
+  const list = [...selected].sort((m, n) => (m.cx * rx + m.cy * ry) - (n.cx * rx + n.cy * ry));
+  const part = len / list.length;
+  return list.map((q, i) => ({q, a, x:A.x + rx * part * (i + 0.5), y:A.y + ry * part * (i + 0.5),
+    files:clamp(Math.floor((part - 8) / q.t.sp), Math.min(5, q.men.length), 60)}));
+}
+
+function squadAt(p, sd) {
+  let best = null, bd = 16;
+  for (const q of squads) {
+    if (q.side !== sd || q.routing) continue;
+    if (Math.abs(p.x - q.cx) < 24 / cam.z && Math.abs(p.y - (q.cy - 34 / cam.z)) < 14 / cam.z) return q;
+    for (const m of q.men) {
+      const d = Math.hypot(m.x - p.x, m.y - p.y);
+      if (d < bd) { bd = d; best = q; }
+    }
+  }
+  return best;
+}
+
+/* ---------- Ввод ---------- */
+const mouse = {sx:0, sy:0, x:0, y:0}, keys = new Set();
+let drag = null;
+const isBrush = () => tool && tool !== 'unit' && tool !== 'barr';
+
+function track(e) {
+  mouse.sx = e.clientX; mouse.sy = e.clientY;
+  mouse.x = cam.x + e.clientX / cam.z; mouse.y = cam.y + e.clientY / cam.z;
+}
+const dragged = () => drag && Math.hypot(mouse.sx - drag.sx, mouse.sy - drag.sy) > 8;
+
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('mousedown', e => {
+  e.preventDefault();
+  if (document.activeElement) document.activeElement.blur();
+  track(e);
+  if (e.button === 0 && tool === 'unit') {
+    newSquad(side, unitKey, clamp(mouse.x, 60, W - 60), clamp(mouse.y, 60, H - 60), side ? Math.PI : 0);
+    return;
+  }
+  if (e.button === 2 && tool) { setTool(null); drag = null; return; }
+  drag = {b:e.button, sx:mouse.sx, sy:mouse.sy, x:mouse.x, y:mouse.y, lx:mouse.x, ly:mouse.y, tool:e.button === 0 ? tool : null};
+});
+window.addEventListener('mousemove', e => {
+  if (drag && drag.b === 1) { cam.x -= (e.clientX - mouse.sx) / cam.z; cam.y -= (e.clientY - mouse.sy) / cam.z; }
+  track(e);
+});
+window.addEventListener('mouseup', e => {
+  if (!drag || e.button !== drag.b) return;
+  track(e);
+  const p = {x:mouse.x, y:mouse.y};
+  if (drag.tool) {
+    if (drag.tool === 'barr') buildBarricade(drag, p);
+    else { applyBrush(drag.lx, drag.ly, p.x, p.y, 0.016); rebuildNav(); }
+  } else if (drag.b === 0) {
+    if (!e.shiftKey) selected.clear();
+    if (dragged()) {
+      const x0 = Math.min(drag.x, p.x), x1 = Math.max(drag.x, p.x), y0 = Math.min(drag.y, p.y), y1 = Math.max(drag.y, p.y);
+      for (const q of squads)
+        if (q.side === side && !q.routing && q.men.some(m => m.x >= x0 && m.x <= x1 && m.y >= y0 && m.y <= y1)) selected.add(q);
+    } else {
+      const q = squadAt(p, side);
+      if (q) { if (selected.has(q)) selected.delete(q); else selected.add(q); }
+    }
+  } else if (drag.b === 2 && selected.size) {
+    if (dragged()) for (const o of linePlan(drag, p)) orderMove(o.q, o.x, o.y, o.a, o.files);
+    else orderGroup(p);
+  }
+  drag = null;
+});
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  track(e);
+  cam.z = clamp(cam.z * Math.exp(-e.deltaY * 0.0012), 0.12, 4);
+  cam.x = mouse.x - mouse.sx / cam.z; cam.y = mouse.y - mouse.sy / cam.z;
+}, {passive:false});
+
+window.addEventListener('keydown', e => {
+  if (e.target.matches && e.target.matches('input[type=text],select')) return;
+  if (e.code === 'Tab') { e.preventDefault(); switchSide(); return; }
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) togglePause(); return; }
+  if (e.ctrlKey || e.metaKey) {
+    if (e.code === 'KeyA') {
+      e.preventDefault();
+      for (const q of squads) if (q.side === side && !q.routing) selected.add(q);
+    }
+    return;
+  }
+  keys.add(e.code);
+  if (e.code === 'Escape') { if (tool) { setTool(null); drag = null; } else selected.clear(); }
+  if (e.code === 'KeyH') for (const q of selected) { q.target = null; q.moving = false; q.holding = false; formHere(q, q.a); }
+  if (e.code === 'Delete') {
+    for (const q of selected) for (const m of q.men) m.hp = 0;
+    squads = squads.filter(q => !selected.has(q));
+    for (const q of squads) {
+      if (selected.has(q.target)) { q.target = null; q.moving = false; q.holding = false; formHere(q, q.a); }
+      if (selected.has(q.shoot)) q.shoot = null;
+    }
+    selected.clear();
+  }
+});
+window.addEventListener('keyup', e => keys.delete(e.code));
+window.addEventListener('blur', () => { keys.clear(); drag = null; });
+
+/* ---------- Интерфейс ---------- */
+let msgTimer = 0;
+function say(text, ms) {
+  $('msg').textContent = text;
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => { $('msg').textContent = ''; }, ms);
+}
+function setTool(t, key) {
+  if (t === tool && key === unitKey) t = null;
+  tool = t; unitKey = t === 'unit' ? key : undefined;
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
+  document.querySelectorAll('#list button').forEach(b => b.classList.toggle('on', b.dataset.key === unitKey));
+}
+function fillFactions() {
+  const ids = new Set(Object.keys(POOLS));
+  for (const k in DB) {
+    for (const f of DB[k].availableFactions || []) ids.add(f);
+    for (const f of [].concat(DB[k].faction || [])) ids.add(f);
+  }
+  $('faction').add(new Option('Все юниты', 'all'));
+  for (const f of ids) $('faction').add(new Option(POOLS[f] ? POOLS[f].name : FACTION_NAMES[f] || f, f));
+  for (const s of [0, 1]) if (!ids.has(sideFaction[s])) sideFaction[s] = 'all';
+}
+function fillList() {
+  const s = $('search').value.trim().toLowerCase(), box = $('list');
+  box.textContent = '';
+  for (const k of factionUnits(sideFaction[side])) {
+    const t = TYPES[k], u = t.u;
+    if (s && !(t.name + ' ' + u.troopType + ' ' + u.race).toLowerCase().includes(s)) continue;
+    const b = document.createElement('button'), info = document.createElement('small');
+    b.dataset.key = k;
+    b.textContent = t.icon + ' ' + t.name;
+    info.textContent = `${u.troopType}, ${t.n} чел. Ближний ${t.S}` + (t.R ? `, дальний ${t.R}` : '') +
+      `, защита ${t.D}, мораль ${t.morale}` + (u.maxCount ? `, лимит ${u.maxCount}` : '');
+    b.title = (u.special || '') + '\n' + (u.description || '');
+    b.append(info);
+    b.classList.toggle('on', k === unitKey);
+    b.onclick = () => { setTool('unit', k); b.blur(); };
+    box.append(b);
+  }
+}
+function switchSide() { side = 1 - side; selected.clear(); drag = null; setTool(null); refreshBar(); }
+function togglePause() { paused = !paused; refreshBar(); }
+function refreshBar() {
+  $('side').textContent = 'Сторона: ' + SIDES[side].name;
+  $('side').style.background = SIDES[side].col;
+  $('pause').textContent = paused ? '▶ В бой' : '⏸ Пауза';
+  $('pause').classList.toggle('on', paused);
+  $('faction').value = sideFaction[side];
+  fillList();
+}
+function showTab(m) {
+  $('paneU').classList.toggle('hide', m); $('paneM').classList.toggle('hide', !m);
+  $('tabU').classList.toggle('on', !m); $('tabM').classList.toggle('on', m);
+  setTool(null);
+}
+function fitCamera() {
+  cam.z = clamp(Math.min((innerWidth - 290) / W, (innerHeight - 48) / H), 0.12, 1);
+  cam.x = W / 2 - (innerWidth + 290) / 2 / cam.z;
+  cam.y = H / 2 - (innerHeight + 48) / 2 / cam.z;
+}
+document.querySelectorAll('button').forEach(b => b.addEventListener('click', () => b.blur()));
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+for (const id of ['hills', 'woods', 'bhp', 'brush']) {
+  const upd = () => { $(id + 'V').textContent = $(id).value; };
+  $(id).oninput = upd;
+  $(id).onchange = () => $(id).blur();
+  upd();
+}
+$('tabU').onclick = () => showTab(false);
+$('tabM').onclick = () => showTab(true);
+$('faction').onchange = () => { sideFaction[side] = $('faction').value; setTool(null); fillList(); $('faction').blur(); };
+$('search').oninput = fillList;
+$('side').onclick = switchSide;
+$('pause').onclick = togglePause;
+$('speed').onclick = () => { speed = speed % 3 + 1; $('speed').textContent = 'Скорость x' + speed; };
+$('reset').onclick = () => { defaultArmies(); paused = true; refreshBar(); };
+$('clear').onclick = () => { clearArmies(); paused = true; refreshBar(); };
+$('map').onclick = () => { clearArmies(); generateMap(); defaultArmies(); paused = true; refreshBar(); fitCamera(); };
+$('wipe').onclick = () => { barricades = []; ditch.fill(0); rebuildNav(); paintTerrain(0, 0, W, H); };
+$('panelBtn').onclick = () => $('panel').classList.toggle('hide');
+$('helpBtn').onclick = () => $('help').classList.toggle('hide');
+$('menuBtn').onclick = () => { location.href = 'index.html'; };
+
+function refreshInfo() {
+  let html = '';
+  for (const q of selected) {
+    const t = q.t, n = q.men.length || 1, avg = k => Math.round(q.men.reduce((s, m) => s + m[k], 0) / n);
+    const state = q.calm < 2 ? 'в бою' : q.target ? 'атакует' : q.moving ? 'идёт' : 'стоит';
+    html += `<div><b>${t.icon} ${t.name}</b>: ${q.men.length}/${q.n0}, ${state}, дух ${Math.max(0, Math.round(q.morale))}%, убито ${q.kills}<br>` +
+      `<small>${t.u.special || ''}<br>Ближний ${t.S}${t.R ? ', дальний ' + t.R : ''}, защита ${t.D}, мораль ${t.morale}, здоровье ${avg('hp')}` +
+      (t.R ? `, выстрелов ${avg('ammo')}` : '') + '</small></div>';
+  }
+  let m = null, bd = 8;
+  for (const q of squads) for (const s of q.men) {
+    const d = Math.hypot(s.x - mouse.x, s.y - mouse.y);
+    if (d < bd) { bd = d; m = s; }
+  }
+  if (m) html += `<div><b>Боец</b> (${SIDES[m.q.side].name}, ${m.q.t.name}): здоровье ${Math.ceil(m.hp)}/${Math.round(m.max)}, ` +
+    `сила ${m.atk.toFixed(1)}, защита ${m.def.toFixed(1)}, урон ${Math.round(m.dmg)}, скорость ${Math.round(m.spd)}</div>`;
+  const b = barrAt(mouse.x, mouse.y);
+  if (b) html += `<div><b>Баррикада</b> (${SIDES[b.side].name}): ${Math.ceil(b.hp)}/${b.max}</div>`;
+  if ($('info').innerHTML !== html) $('info').innerHTML = html;
+}
+
+/* ---------- Отрисовка ---------- */
+function resize() {
+  const r = window.devicePixelRatio || 1;
+  cv.width = innerWidth * r; cv.height = innerHeight * r;
+}
+window.addEventListener('resize', resize);
+
+function dots(list, color) {
+  ctx.fillStyle = color;
+  for (const [x, y] of list) ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+}
+
+function render() {
+  const r = window.devicePixelRatio || 1, z = cam.z;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#15180f';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(z * r, 0, 0, z * r, -cam.x * z * r, -cam.y * z * r);
+  ctx.drawImage(bg, 0, 0, W, H);
+
+  for (const b of barricades) {
+    ctx.save();
+    ctx.translate(b.x, b.y); ctx.rotate(b.a);
+    ctx.fillStyle = '#3b2612'; ctx.fillRect(-b.len / 2, -6, b.len, 12);
+    ctx.fillStyle = '#8a6032';
+    for (let u = -b.len / 2 + 1; u < b.len / 2 - 3; u += 6) ctx.fillRect(u, -5, 4, 10);
+    ctx.fillStyle = SIDES[b.side].col; ctx.fillRect(-b.len / 2, -1.5, b.len, 3);
+    ctx.restore();
+  }
+  for (const q of selected) {
+    if (q.target) {
+      ctx.strokeStyle = 'rgba(255,80,60,.8)'; ctx.lineWidth = 2 / z;
+      ctx.beginPath(); ctx.moveTo(q.cx, q.cy); ctx.lineTo(q.target.cx, q.target.cy); ctx.stroke();
+    } else if (q.moving) dots(q.men.map(m => [m.tx, m.ty]), 'rgba(255,255,255,.45)');
+  }
+  for (const q of squads.slice().sort((a, b) => a.t.fly - b.t.fly)) {
+    const s = q.t.size, sh = q.t.fly ? 9 : 0.4;
+    ctx.fillStyle = q.t.fly ? 'rgba(0,0,0,.3)' : 'rgba(0,0,0,.45)';
+    for (const m of q.men) ctx.fillRect(m.x - s / 2 - 0.9 + sh, m.y - s / 2 - 0.9 + sh, s + 1.8, s + 1.8);
+    ctx.fillStyle = q.routing ? '#c9c4b5' : selected.has(q) ? SIDES[q.side].sel : SIDES[q.side].col;
+    for (const m of q.men) ctx.fillRect(m.x - s / 2, m.y - s / 2, s, s);
+    ctx.fillStyle = '#f4ecd0';
+    for (const m of q.men) ctx.fillRect(m.x + m.dx * s * 0.35 - 0.8, m.y + m.dy * s * 0.35 - 0.8, 1.6, 1.6);
+  }
+  for (const b of barricades) {
+    if (z < 0.35 && b.hp === b.max) continue;
+    const k = clamp(b.hp / b.max, 0, 1);
+    ctx.fillStyle = '#111'; ctx.fillRect(b.x - 12, b.y - 14, 24, 4);
+    ctx.fillStyle = k > 0.5 ? '#7ed957' : k > 0.25 ? '#f2c230' : '#e8503a';
+    ctx.fillRect(b.x - 11.5, b.y - 13.5, 23 * k, 3);
+  }
+  ctx.strokeStyle = '#20170c'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const a of arrows) {
+    const k = a.t / a.dur, k2 = Math.min(1, k + 0.04), lift = v => Math.sin(v * Math.PI) * a.dur * 22;
+    ctx.moveTo(a.x + (a.tx - a.x) * k, a.y + (a.ty - a.y) * k - lift(k));
+    ctx.lineTo(a.x + (a.tx - a.x) * k2, a.y + (a.ty - a.y) * k2 - lift(k2));
+  }
+  ctx.stroke();
+
+  if (drag && drag.b === 2 && selected.size && dragged())
+    for (const o of linePlan(drag, mouse)) dots(slots(o.q.men.length, o.files, o.q.t.sp, o.x, o.y, o.a), '#ffe680');
+  if (tool === 'unit') {
+    const t = TYPES[unitKey];
+    dots(slots(t.n, t.files, t.sp, mouse.x, mouse.y, side ? Math.PI : 0), SIDES[side].sel);
+  }
+  ctx.strokeStyle = '#ffe680';
+  if (tool === 'barr' && drag) {
+    ctx.lineWidth = 10; ctx.globalAlpha = 0.6;
+    ctx.beginPath(); ctx.moveTo(drag.x, drag.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  if (isBrush()) {
+    ctx.lineWidth = 1.5 / z;
+    ctx.beginPath(); ctx.arc(mouse.x, mouse.y, brushRadius(), 0, 7); ctx.stroke();
+  }
+
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const q of squads) {
+    const x = (q.cx - cam.x) * z, y = (q.cy - cam.y) * z - 34;
+    ctx.fillStyle = q.routing ? '#8b8778' : SIDES[q.side].col;
+    ctx.fillRect(x - 24, y - 12, 48, 20);
+    ctx.strokeStyle = selected.has(q) ? '#ffe680' : '#111'; ctx.lineWidth = 2;
+    ctx.strokeRect(x - 24, y - 12, 48, 20);
+    ctx.fillStyle = '#fff'; ctx.font = '12px system-ui,sans-serif';
+    ctx.fillText((q.routing ? '🏳' : q.t.icon) + ' ' + q.men.length, x, y - 1);
+    if (z > 0.55 || selected.has(q)) {
+      ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 3;
+      ctx.strokeText(q.t.name, x, y - 21); ctx.fillText(q.t.name, x, y - 21);
+    }
+    ctx.fillStyle = '#111'; ctx.fillRect(x - 24, y + 9, 48, 4);
+    ctx.fillStyle = q.morale > 50 ? '#7ed957' : q.morale > 25 ? '#f2c230' : '#e8503a';
+    ctx.fillRect(x - 24, y + 9, 48 * clamp(q.morale / 100, 0, 1), 4);
+  }
+  if (drag && drag.b === 0 && !drag.tool && dragged()) {
+    const x = (drag.x - cam.x) * z, y = (drag.y - cam.y) * z;
+    ctx.strokeStyle = '#ffe680'; ctx.lineWidth = 1; ctx.fillStyle = 'rgba(255,230,128,.12)';
+    ctx.fillRect(x, y, mouse.sx - x, mouse.sy - y);
+    ctx.strokeRect(x, y, mouse.sx - x, mouse.sy - y);
+  }
+}
+
+/* ---------- Главный цикл ---------- */
+const STEP = 1 / 30;
+let last = performance.now(), acc = 0, infoT = 0;
+function frame(now) {
+  const dt = clamp((now - last) / 1000, 0, 0.1);
+  last = now;
+  const pan = 600 * dt / cam.z;
+  if (keys.has('KeyA') || keys.has('ArrowLeft')) cam.x -= pan;
+  if (keys.has('KeyD') || keys.has('ArrowRight')) cam.x += pan;
+  if (keys.has('KeyW') || keys.has('ArrowUp')) cam.y -= pan;
+  if (keys.has('KeyS') || keys.has('ArrowDown')) cam.y += pan;
+  const vw = innerWidth / cam.z, vh = innerHeight / cam.z;
+  cam.x = clamp(cam.x, -vw / 2, W - vw / 2); cam.y = clamp(cam.y, -vh / 2, H - vh / 2);
+  mouse.x = cam.x + mouse.sx / cam.z; mouse.y = cam.y + mouse.sy / cam.z;
+
+  if (drag && drag.tool && isBrush()) {
+    applyBrush(drag.lx, drag.ly, mouse.x, mouse.y, dt);
+    drag.lx = mouse.x; drag.ly = mouse.y;
+  }
+  if (!paused) {
+    acc += dt * speed;
+    let n = 0;
+    while (acc >= STEP && n++ < 6) { step(STEP); acc -= STEP; }
+    if (acc > STEP) acc = 0;
+  }
+  render();
+  infoT -= dt;
+  if (infoT <= 0) { infoT = 0.15; refreshInfo(); }
+  requestAnimationFrame(frame);
+}
+
+resize();
+generateMap();
+fillFactions();
+if (Object.keys(TYPES).length) defaultArmies();
+else say('Не найден factions_units.js. Положите его в одну папку с index.html', 60000);
+refreshBar();
+fitCamera();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
