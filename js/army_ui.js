@@ -104,35 +104,31 @@ window.renderArmySummary = renderArmySummary;
 function renderArmy() {
     const container = document.getElementById('armiesContainer');
     if (!container) return;
-
     const filteredArmies = (window.armies || []).filter(a => a.factionId === window.currentFaction);
-
+    
     // Рисуем сводку
     if (typeof renderArmySummary === 'function') renderArmySummary();
-
+    
     if (filteredArmies.length === 0) {
-        container.innerHTML = `
-            <div class="army-empty">
-                ⚔️ Нет армий.<br>
-                <span style="font-size:0.85rem;">Создайте первую армию, нажав «➕ Новая армия».</span>
-            </div>`;
+        container.innerHTML = `<div class="army-empty"> ⚔️ Нет армий.<br> <span style="font-size:0.85rem;">Создайте первую армию, нажав «➕ Новая армия».</span> </div>`;
         return;
     }
-
+    
     container.innerHTML = '';
+    
     for (let army of filteredArmies) {
         // --- Вычисления ---
         let garrisonBonus = 0;
         if (army.garrison && typeof getGarrisonDefenseBonus === 'function') {
             garrisonBonus = getGarrisonDefenseBonus(army.garrison);
         }
-
+        
         let totalUnits = 0;
         let totalWounded = 0;
         let totalFullSize = 0;
         let totalUpkeep = 0;
         let totalQueued = army.recruitmentQueue ? army.recruitmentQueue.length : 0;
-
+        
         for (let unit of army.units) {
             totalUnits += 1;
             const wounded = unit.wounded || 0;
@@ -141,29 +137,35 @@ function renderArmy() {
             totalFullSize += count + wounded;
             totalUpkeep += (unit.upkeep || 0) * count;
         }
-
+        
+        // --- Снаряжение: данные для пилюль и блока ---
+        const equipEntries = Object.entries(army.equipment || {})
+            .filter(([k, v]) => v > 0 && window.ARMY_EQUIPMENT?.[k]);
+        const totalEquipCount = equipEntries.reduce((s, [k, v]) => s + v, 0);
+        const equipUpkeep = (typeof getArmyEquipmentUpkeep === 'function') ? getArmyEquipmentUpkeep(army) : 0;
+        totalUpkeep += equipUpkeep; // содержание снаряжения в пилюлю "Содержание"
+        
         const healthy = totalFullSize - totalWounded;
         const readiness = totalFullSize > 0 ? Math.round((healthy / totalFullSize) * 100) : 0;
         const readinessColor = readiness >= 90 ? '#8bc34a' : (readiness >= 70 ? '#ffd966' : '#ff6b6b');
-
+        
         let garrisonName = 'Вне гарнизона';
         if (army.garrison && typeof SETTLEMENTS_DB !== 'undefined' && SETTLEMENTS_DB[army.garrison]) {
             garrisonName = SETTLEMENTS_DB[army.garrison].name;
         }
-
+        
         const storageKey = `armyCollapsed_${army.id}`;
         let collapsed = localStorage.getItem(storageKey) === 'true';
         const isSelected = (window.lastSelectedArmyId === army.id);
-
+        
         // --- Карточка ---
         const card = document.createElement('div');
         card.className = 'army-card' + (isSelected ? ' is-selected' : '');
         card.setAttribute('data-army-id', army.id);
-
+        
         // --- Шапка ---
         const header = document.createElement('div');
         header.className = 'army-card-header';
-
         const titleBlock = document.createElement('div');
         titleBlock.className = 'army-title-block';
         titleBlock.innerHTML = `
@@ -176,7 +178,7 @@ function renderArmy() {
                 </div>
             </div>
         `;
-
+        
         // Пилюли статов
         const pills = document.createElement('div');
         pills.className = 'army-stats-pills';
@@ -184,49 +186,49 @@ function renderArmy() {
             <span class="stat-pill" title="Всего солдат (здоровые + раненые)">👥 <strong>${totalFullSize}</strong></span>
             <span class="stat-pill ${totalWounded > 0 ? 'pill-bad' : ''}" title="Раненые">❤️‍🩹 <strong>${totalWounded}</strong></span>
             <span class="stat-pill" title="Количество отрядов">⚔️ <strong>${totalUnits}</strong></span>
+            ${totalEquipCount > 0 ? `<span class="stat-pill" title="Военное снаряжение">🛡️ <strong>${totalEquipCount}</strong></span>` : ''}
             <span class="stat-pill" title="Содержание за ход">💰 <strong>${Math.round(totalUpkeep)}</strong></span>
             <span class="stat-pill ${readiness >= 90 ? 'pill-good' : (readiness >= 70 ? 'pill-warn' : 'pill-bad')}" title="Укомплектованность">📊 <strong>${readiness}%</strong></span>
             ${garrisonBonus > 0 ? `<span class="stat-pill pill-good" title="Бонус защиты от гарнизона">🛡️ <strong>+${garrisonBonus}</strong></span>` : ''}
             ${totalQueued > 0 ? `<span class="stat-pill pill-warn" title="Отрядов в очереди найма">⏳ <strong>${totalQueued}</strong></span>` : ''}
         `;
-
+        
         // Прогресс-бар готовности
         const readinessBar = document.createElement('div');
         readinessBar.className = 'readiness-bar';
         readinessBar.innerHTML = `<div class="readiness-fill" style="width:${readiness}%;background:${readinessColor};"></div>`;
-
+        
         // Кнопки действий
         const actions = document.createElement('div');
         actions.className = 'army-actions';
-
         const toggleBtn = document.createElement('button');
         toggleBtn.className = 'icon-btn toggle-btn';
         toggleBtn.textContent = collapsed ? '▶' : '▼';
         toggleBtn.title = collapsed ? 'Развернуть' : 'Свернуть';
-
+        
         // Кнопки в одном месте
         const btnEdit = _makeIconButton('✏️', 'Редактировать', () => openEditArmyModal(army.id));
         const btnSplit = _makeIconButton('✂️', 'Разделить армию', () => openSplitArmyModal(army.id));
         const btnMerge = _makeIconButton('🔗', 'Объединить', () => openMergeArmyModal(army.id));
         const btnSelect = _makeIconButton('🛒', 'Найм войск', () => {
-			if (typeof openRecruitPanel === 'function') openRecruitPanel(army.id);
-		});
+            if (typeof openRecruitPanel === 'function') openRecruitPanel(army.id);
+        });
         const btnBattle = _makeIconButton('⚔️', 'Битва', () => openBattleModal(army.id));
         const btnReinforce = _makeIconButton('🚹', 'Пополнить', () => reinforceArmy(army.id));
+        const btnEquipment = _makeIconButton('🛡️', 'Военное снаряжение', () => openEquipmentModal(army.id));
         const btnRemoveGarrison = _makeIconButton('🏕️', 'Снять с гарнизона', () => {
             if (confirm('Снять армию с гарнизона?')) window.updateArmyInfo(army.id, { garrison: null });
         });
         const btnDelete = _makeIconButton('🗑️', 'Удалить армию', () => window.deleteArmy(army.id), true);
-
-        actions.append(toggleBtn, btnSelect, btnEdit, btnSplit, btnMerge, btnBattle, btnReinforce, btnRemoveGarrison, btnDelete);
-
+        actions.append(toggleBtn, btnSelect, btnEquipment, btnEdit, btnSplit, btnMerge, btnBattle, btnReinforce, btnRemoveGarrison, btnDelete);
+        
         header.append(titleBlock, pills, readinessBar, actions);
-
+        
         // --- Тело ---
         const body = document.createElement('div');
         body.className = 'army-card-body';
         if (collapsed) body.style.display = 'none';
-
+        
         // Отряды
         if (army.units.length > 0) {
             const grid = document.createElement('div');
@@ -241,7 +243,7 @@ function renderArmy() {
             empty.textContent = 'Нет отрядов в этой армии';
             body.appendChild(empty);
         }
-
+        
         // Очередь найма
         if (army.recruitmentQueue && army.recruitmentQueue.length > 0) {
             const queueWrap = document.createElement('div');
@@ -255,12 +257,67 @@ function renderArmy() {
             queueWrap.appendChild(qGrid);
             body.appendChild(queueWrap);
         }
-
+        
+        // --- Военное снаряжение (сворачиваемый блок, по умолчанию свёрнут) ---
+        if (equipEntries.length > 0) {
+            const equipWrap = document.createElement('div');
+            equipWrap.className = 'army-equipment-block';
+            
+            const equipCollapsedKey = `equipCollapsed_${army.id}`;
+            const equipCollapsed = localStorage.getItem(equipCollapsedKey) !== 'false'; // по умолчанию свёрнуто
+            
+            const equipHeader = document.createElement('div');
+            equipHeader.className = 'army-equipment-header';
+            equipHeader.innerHTML = `
+                <span class="army-equipment-toggle-icon">${equipCollapsed ? '▶' : '▼'}</span>
+                <span class="army-equipment-title">🛡️ Военное снаряжение</span>
+                <span class="army-equipment-count">${totalEquipCount} шт. · ${equipEntries.length} вид(ов)${equipUpkeep > 0 ? ` · 💰 ${equipUpkeep} эрс/ход` : ''}</span>
+            `;
+            
+            const equipBody = document.createElement('div');
+            equipBody.className = 'army-equipment-body';
+            if (equipCollapsed) equipBody.style.display = 'none';
+            
+            const eGrid = document.createElement('div');
+            eGrid.className = 'equipment-tiles-grid';
+            for (let [key, count] of equipEntries) {
+                const eq = window.ARMY_EQUIPMENT[key];
+                const tile = document.createElement('div');
+                tile.className = 'equipment-tile';
+                const iconPath = _getUnitIcon(eq.icon);
+                const iconHtml = iconPath
+                    ? `<img src="${iconPath}" alt="">`
+                    : '<span style="font-size:1.6rem;">🛡️</span>';
+                tile.innerHTML = `
+                    <div class="equipment-tile-icon">${iconHtml}</div>
+                    <div class="equipment-tile-name">${escapeHtml(eq.name)}</div>
+                    <div class="equipment-tile-count">📦 <strong>${count}</strong> шт.</div>
+                `;
+                tile.title = `${eq.name} — ${count} шт.\nКлик — подробное описание`;
+                tile.addEventListener('click', () => openEquipmentDetailModal(eq));
+                eGrid.appendChild(tile);
+            }
+            
+            equipBody.appendChild(eGrid);
+            
+            // Переключение сворачивания
+            equipHeader.addEventListener('click', () => {
+                const isCollapsed = equipBody.style.display === 'none';
+                equipBody.style.display = isCollapsed ? '' : 'none';
+                equipHeader.querySelector('.army-equipment-toggle-icon').textContent = isCollapsed ? '▼' : '▶';
+                localStorage.setItem(equipCollapsedKey, String(!isCollapsed));
+            });
+            
+            equipWrap.appendChild(equipHeader);
+            equipWrap.appendChild(equipBody);
+            body.appendChild(equipWrap);
+        }
+        
         card.appendChild(header);
         card.appendChild(body);
         container.appendChild(card);
-
-        // Сворачивание
+        
+        // Сворачивание всей армии
         header.addEventListener('click', (e) => {
             if (e.target.closest('button')) return;
             _toggleArmyCard(army.id, body, toggleBtn);
@@ -270,7 +327,7 @@ function renderArmy() {
             _toggleArmyCard(army.id, body, toggleBtn);
         });
     }
-
+    
     // Обновляем казну/содержание
     const treasuryEl = document.getElementById('armyTreasury');
     if (treasuryEl) {
@@ -1080,13 +1137,15 @@ function openEditArmyModal(armyId) {
 }
 
 // ========== ЭКСПОРТ ВСЕХ АРМИЙ ==========
+// ========== ЭКСПОРТ ВСЕХ АРМИЙ ==========
 function exportAllArmies() {
     const factionArmies = (window.armies || []).filter(a => a.factionId === window.currentFaction);
+    
     if (factionArmies.length === 0) {
         alert('Нет армий для экспорта.');
         return;
     }
-
+    
     const exportData = factionArmies.map(army => ({
         id: army.id,
         name: army.name,
@@ -1104,11 +1163,12 @@ function exportAllArmies() {
             upkeep: u.upkeep,
             wounded: u.wounded || 0
         })),
+        equipment: army.equipment || {},   // ← ДОБАВЛЕНО: военное снаряжение армии
         recruitmentQueue: army.recruitmentQueue || [],
         foundationDate: army.foundationDate,
         motto: army.motto
     }));
-
+    
     const jsonStr = JSON.stringify(exportData, null, 2);
     const blob = new Blob([jsonStr], { type: 'application/json' });
     const a = document.createElement('a');
@@ -1116,6 +1176,7 @@ function exportAllArmies() {
     a.download = `armies_${window.currentFaction}_${new Date().toISOString().slice(0,10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
+    
     addGlobalLog(`💾 Экспортированы все армии фракции.`, 'army');
 }
 
@@ -2062,7 +2123,247 @@ function initRecruitPanelEvents() {
         });
     }
 }
+// ========== МОДАЛКА ВОЕННОГО СНАРЯЖЕНИЯ ==========
+function openEquipmentModal(armyId) {
+    const army = window.armies.find(a => a.id === armyId);
+    if (!army) return;
+    
+    const oldModal = document.getElementById('equipmentModal');
+    if (oldModal) oldModal.remove();
+    
+    const modal = document.createElement('div');
+    modal.id = 'equipmentModal';
+    modal.className = 'equipment-modal';
+    
+    const allEquipment = window.getAllEquipment();
+    const armyEquipment = army.equipment || {};
+    
+    // Разделяем по типам
+    const siegeItems = allEquipment.filter(e => e.type === 'siege');
+    const gearItems = allEquipment.filter(e => e.type === 'gear');
+    
+    modal.innerHTML = `
+        <div class="equipment-modal-container">
+            <div class="equipment-modal-header">
+                <h2>🛡️ Военное снаряжение — ${escapeHtml(army.name)}</h2>
+                <button class="equipment-modal-close" id="closeEquipmentModal">✕</button>
+            </div>
+            
+            <div class="equipment-modal-body">
+                <!-- Левая колонка: каталог -->
+                <div class="equipment-catalog">
+                    <h3>📦 Каталог снаряжения</h3>
+                    
+                    <div class="equipment-category">
+                        <h4>⚔️ Осадные орудия</h4>
+                        <div class="equipment-grid" id="siegeGrid"></div>
+                    </div>
+                    
+                    <div class="equipment-category">
+                        <h4>🛡️ Снаряжение и укрытия</h4>
+                        <div class="equipment-grid" id="gearGrid"></div>
+                    </div>
+                </div>
+                
+                <!-- Правая колонка: состав армии -->
+                <div class="equipment-army-composition">
+                    <h3>📋 Снаряжение армии</h3>
+                    <div id="armyEquipmentList"></div>
+                    
+                    <div class="equipment-upkeep-summary">
+                        <div class="upkeep-row">
+                            <span>💰 Содержание снаряжения:</span>
+                            <strong id="equipmentUpkeepValue">${getArmyEquipmentUpkeep(army)} эрс/ход</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // Рендер каталога
+    renderEquipmentGrid('siegeGrid', siegeItems, armyId);
+    renderEquipmentGrid('gearGrid', gearItems, armyId);
+    
+    // Рендер состава армии
+    renderArmyEquipmentList(armyId);
+    
+    // Обработчики
+    document.getElementById('closeEquipmentModal').onclick = () => modal.remove();
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.remove();
+    });
+}
 
+function renderEquipmentGrid(gridId, items, armyId) {
+    const grid = document.getElementById(gridId);
+    if (!grid) return;
+    
+    grid.innerHTML = '';
+    
+    for (let item of items) {
+        const card = document.createElement('div');
+        card.className = 'equipment-card';
+        
+        const iconPath = _getUnitIcon(item.icon);
+        const iconHtml = iconPath 
+            ? `<img src="${iconPath}" alt="">`
+            : '<span style="font-size:2rem;">🛡️</span>';
+        
+        card.innerHTML = `
+            <div class="equipment-icon-wrap">
+                ${iconHtml}
+            </div>
+            <div class="equipment-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+            <div class="equipment-info">
+                <div class="info-row">💰 <strong>${item.cost} эрс</strong></div>
+                ${item.upkeep > 0 ? `<div class="info-row">⚖️ <strong>${item.upkeep} эрс/ход</strong></div>` : ''}
+            </div>
+            <div class="equipment-actions">
+                <button class="buy-btn" data-key="${item.key}" data-count="1">➕</button>
+                <button class="buy-btn" data-key="${item.key}" data-count="5">+5</button>
+                <button class="buy-btn" data-key="${item.key}" data-count="10">+10</button>
+            </div>
+        `;
+        
+        // Клик по карточке — показать подробности
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            openEquipmentDetailModal(item);
+        });
+        
+        // Кнопки покупки
+        card.querySelectorAll('.buy-btn').forEach(btn => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                const count = parseInt(btn.dataset.count);
+                if (addEquipment(armyId, btn.dataset.key, count)) {
+                    // Обновляем модалку
+                    const army = window.armies.find(a => a.id === armyId);
+                    renderArmyEquipmentList(armyId);
+                    // Обновляем значение содержания
+                    const upkeepEl = document.getElementById('equipmentUpkeepValue');
+                    if (upkeepEl) upkeepEl.textContent = `${getArmyEquipmentUpkeep(army)} эрс/ход`;
+                }
+            };
+        });
+        
+        grid.appendChild(card);
+    }
+}
+
+function renderArmyEquipmentList(armyId) {
+    const container = document.getElementById('armyEquipmentList');
+    if (!container) return;
+    
+    const army = window.armies.find(a => a.id === armyId);
+    if (!army) return;
+    
+    const armyEquipment = army.equipment || {};
+    
+    if (Object.keys(armyEquipment).length === 0) {
+        container.innerHTML = '<div class="equipment-empty">Нет снаряжения. Купите его из каталога слева.</div>';
+        return;
+    }
+    
+    container.innerHTML = '';
+    
+    for (let [key, count] of Object.entries(armyEquipment)) {
+        const item = window.ARMY_EQUIPMENT[key];
+        if (!item) continue;
+        
+        const row = document.createElement('div');
+        row.className = 'equipment-army-row';
+        
+        const iconPath = _getUnitIcon(item.icon);
+        const iconHtml = iconPath 
+            ? `<img src="${iconPath}" alt="">`
+            : '<span style="font-size:1.5rem;">🛡️</span>';
+        
+        row.innerHTML = `
+            <div class="equipment-army-icon">${iconHtml}</div>
+            <div class="equipment-army-info">
+                <div class="equipment-army-name">${escapeHtml(item.name)}</div>
+                <div class="equipment-army-meta">
+                    💰 ${item.cost} эрс | 
+                    ${item.upkeep > 0 ? `⚖️ ${item.upkeep} эрс/ход | ` : ''}
+                    📦 Всего: <strong>${count}</strong> шт.
+                </div>
+            </div>
+            <div class="equipment-army-actions">
+                <button class="sell-btn" data-key="${key}" data-count="1" title="Продать 1 шт.">➖</button>
+                <button class="sell-btn" data-key="${key}" data-count="5" title="Продать 5 шт.">-5</button>
+                <button class="sell-btn" data-key="${key}" data-count="${count}" title="Продать всё">🗑️</button>
+            </div>
+        `;
+        
+        // Клик по строке — показать подробности
+        row.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            openEquipmentDetailModal(item);
+        });
+        
+        // Кнопки продажи
+        row.querySelectorAll('.sell-btn').forEach(btn => {
+            btn.onclick = (e) => {
+                e.stopPropagation();
+                const count = parseInt(btn.dataset.count);
+                if (removeEquipment(armyId, btn.dataset.key, count)) {
+                    renderArmyEquipmentList(armyId);
+                    const army = window.armies.find(a => a.id === armyId);
+                    const upkeepEl = document.getElementById('equipmentUpkeepValue');
+                    if (upkeepEl) upkeepEl.textContent = `${getArmyEquipmentUpkeep(army)} эрс/ход`;
+                }
+            };
+        });
+        
+        container.appendChild(row);
+    }
+}
+
+function openEquipmentDetailModal(item) {
+    const oldModal = document.getElementById('equipmentDetailModal');
+    if (oldModal) oldModal.remove();
+    
+    const modal = document.createElement('div');
+    modal.id = 'equipmentDetailModal';
+    modal.className = 'equipment-detail-modal';
+    
+    const iconPath = _getUnitIcon(item.icon);
+    const iconHtml = iconPath 
+        ? `<img src="${iconPath}" style="width: 150px; height: 150px; object-fit: contain;">`
+        : '<div style="font-size: 80px;">🛡️</div>';
+    
+    modal.innerHTML = `
+        <div class="equipment-detail-container">
+            <div class="equipment-detail-icon">
+                ${iconHtml}
+            </div>
+            <div class="equipment-detail-info">
+                <h2>${escapeHtml(item.name)}</h2>
+                ${item.quote ? `<div class="equipment-quote">${item.quote}</div>` : ''}
+                <div class="equipment-description">${item.description}</div>
+                <div class="equipment-stats">
+                    <div class="stat-row">💰 <strong>Стоимость:</strong> ${item.cost} эрсов</div>
+                    ${item.upkeep > 0 ? `<div class="stat-row">⚖️ <strong>Содержание:</strong> ${item.upkeep} эрсов/ход</div>` : ''}
+                    <div class="stat-row">🏷️ <strong>Тип:</strong> ${item.type === 'siege' ? 'Осадное орудие' : 'Снаряжение'}</div>
+                </div>
+            </div>
+            <button class="equipment-detail-close" id="closeEquipmentDetail">✕</button>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    document.getElementById('closeEquipmentDetail').onclick = () => modal.remove();
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.remove();
+    });
+}
+
+window.openEquipmentModal = openEquipmentModal;
 // Запуск при загрузке DOM
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initRecruitPanelEvents);

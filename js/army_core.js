@@ -1,7 +1,7 @@
 // ============================================================================
 // МОДУЛЬ: army_core.js (версия 16.0 – полный цикл битвы и найма)
 // ============================================================================
-// ===== загружено на гитхаб 27.09.26
+// ===== загружено на гитхаб 06.12.26
 // Глобальный массив армий
 window.armies = window.armies || [];
 let lastSelectedArmyId = null;
@@ -10,7 +10,100 @@ let lastSelectedArmyId = null;
 function getCurrentTreasury() {
     return window.factionTreasury || 0;
 }
+// ========== ВОЕННОЕ СНАРЯЖЕНИЕ ==========
+/**
+ * Покупает снаряжение для армии
+ * @param {string} armyId - ID армии
+ * @param {string} equipmentKey - ключ снаряжения из ARMY_EQUIPMENT
+ * @param {number} count - количество штук
+ * @param {boolean} silent - не показывать алерты
+ * @returns {boolean} успех операции
+ */
+function addEquipment(armyId, equipmentKey, count = 1, silent = false) {
+    const equipment = window.ARMY_EQUIPMENT?.[equipmentKey];
+    if (!equipment) {
+        if (!silent) alert(`Снаряжение "${equipmentKey}" не найдено.`);
+        return false;
+    }
+    
+    const army = window.armies.find(a => a.id === armyId);
+    if (!army) {
+        if (!silent) alert('Армия не найдена.');
+        return false;
+    }
+    
+    // Инициализация поля equipment, если его нет
+    if (!army.equipment) army.equipment = {};
+    
+    // Проверка казны
+    const totalCost = equipment.cost * count;
+    const currentTreasury = getCurrentTreasury();
+    if (totalCost > currentTreasury) {
+        if (!silent) alert(`Недостаточно средств! Нужно ${totalCost} эрсов, а в казне только ${currentTreasury}.`);
+        return false;
+    }
+    
+    // Списываем деньги
+    if (totalCost > 0) deductTreasury(totalCost);
+    
+    // Добавляем снаряжение
+    army.equipment[equipmentKey] = (army.equipment[equipmentKey] || 0) + count;
+    
+    saveArmyData();
+    if (typeof renderArmy === 'function') renderArmy();
+    
+    addGlobalLog(`🛡️ Куплено ${count}×"${equipment.name}" для армии "${army.name}" (стоимость: ${totalCost} эрсов).`, 'army');
+    return true;
+}
 
+/**
+ * Продаёт снаряжение (возврат 50% стоимости)
+ */
+function removeEquipment(armyId, equipmentKey, count = 1) {
+    const equipment = window.ARMY_EQUIPMENT?.[equipmentKey];
+    if (!equipment) return false;
+    
+    const army = window.armies.find(a => a.id === armyId);
+    if (!army || !army.equipment?.[equipmentKey]) return false;
+    
+    const currentCount = army.equipment[equipmentKey];
+    const actualCount = Math.min(count, currentCount);
+    
+    // Возврат 50% стоимости
+    const refund = Math.floor(equipment.cost * 0.5 * actualCount);
+    if (refund > 0) addTreasury(refund);
+    
+    army.equipment[equipmentKey] -= actualCount;
+    if (army.equipment[equipmentKey] <= 0) {
+        delete army.equipment[equipmentKey];
+    }
+    
+    saveArmyData();
+    if (typeof renderArmy === 'function') renderArmy();
+    
+    addGlobalLog(`💰 Продано ${actualCount}×"${equipment.name}" из армии "${army.name}" (возврат: ${refund} эрсов).`, 'army');
+    return true;
+}
+
+/**
+ * Возвращает общее содержание снаряжения армии за ход
+ */
+function getArmyEquipmentUpkeep(army) {
+    if (!army.equipment) return 0;
+    let total = 0;
+    for (let [key, count] of Object.entries(army.equipment)) {
+        const eq = window.ARMY_EQUIPMENT?.[key];
+        if (eq && eq.upkeep > 0) {
+            total += eq.upkeep * count;
+        }
+    }
+    return total;
+}
+
+// Экспорт функций
+window.addEquipment = addEquipment;
+window.removeEquipment = removeEquipment;
+window.getArmyEquipmentUpkeep = getArmyEquipmentUpkeep;
 /**
  * Списывает деньги из казны, корректно распределяя по провинциям.
  * Сначала списывает из столицы, потом из остальных.
@@ -62,8 +155,13 @@ function calculateTotalUpkeep() {
     let total = 0;
     for (let army of window.armies) {
         if (army.factionId !== window.currentFaction) continue;
+        // Содержание юнитов
         for (let unit of army.units) {
             total += (unit.upkeep || 0) * (unit.count || 0);
+        }
+        // Содержание снаряжения
+        if (typeof getArmyEquipmentUpkeep === 'function') {
+            total += getArmyEquipmentUpkeep(army);
         }
     }
     return Math.floor(total);
@@ -108,6 +206,10 @@ function loadArmyData() {
         if (!a.units) a.units = [];
         if (!a.garrison) a.garrison = null;
     }
+	// Миграция: добавляем поле equipment для старых сохранений
+	for (let a of window.armies) {
+		if (!a.equipment) a.equipment = {};
+	}
 }
 
 // Вызовите загрузку сразу при старте модуля (если ещё не сделано)
@@ -722,9 +824,9 @@ function importArmyData(file) {
                 alert('Неверный формат армии.');
                 return;
             }
-            // Присваиваем уникальный id, если его нет
-            if (!army.id) army.id = generateId();
-            army.factionId = currentFaction;  // привязываем к текущей фракции
+            if (!army.id) army.id = (typeof generateId === 'function' ? generateId() : Date.now().toString(36) + Math.random().toString(36).substr(2, 5));
+            army.factionId = window.currentFaction;
+            army.equipment = army.equipment || {}; // <-- ДОБАВЛЕНО
             window.armies.push(army);
             saveArmyData();
             addGlobalLog(`📂 Импортирована армия "${army.name}".`, 'army');

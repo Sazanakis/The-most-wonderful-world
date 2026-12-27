@@ -7,7 +7,7 @@
 // ими через карту. Оккупация на карте теперь добавляет поселение в список
 // оккупированных земель фракции-оккупанта и снимает пометку у владельца.
 // ============================================================================
-// Дата загрузки на гитхаб 16.10.2026
+// Дата загрузки на гитхаб 06.12.2026
 // ============================================================================
 // РАЗДЕЛ 1: ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
 // ============================================================================
@@ -807,51 +807,65 @@ function openSettlementModal(settlementId) {
     let factionName = "Нейтральная территория";
     let factionId = settlement.faction;
     let rhetoricKey = settlement.rhetoric;
-    let vassalHouse = settlement.vassalHouse;
+
+    // Исходный вассал из SETTLEMENTS_DB (база данных).
+    // Может быть переопределён ниже данными из реестра (если игрок передал или снял вассала).
+    let vassalHouse = (typeof settlement.vassalHouse !== 'undefined') ? settlement.vassalHouse : null;
+
     let vassalInfo = '';
     let occupationInfo = '';
     let isOccupied = false;
     let occupierFaction = null;
 
     if (factionData) {
+        // 1. Владелец: приоритет у реестра (он точнее, чем исходный SETTLEMENTS_DB)
         if (factionData.ownerFaction) {
             factionId = factionData.ownerFaction;
             const factionCity = Object.values(SETTLEMENTS_DB).find(s => s.faction === factionId);
             if (factionCity) rhetoricKey = factionCity.rhetoric;
         }
+
+        // 2. Вассал: factionData.vassalHouse уже корректно собран в loadAllFactionsProvinceData:
+        //    • ID вассала — если он задан в provincesData (даже если игрок его переопределил)
+        //    • ID из SETTLEMENTS_DB — если в provincesData поле отсутствует
+        //    • null — если игрок явно снял вассала (прямое управление)
+        //    Эта перезапись нужна, чтобы отменить значение из SETTLEMENTS_DB,
+        //    если игрок снял вассала (в SETTLEMENTS_DB там всё ещё старый ID).
         if (factionData.vassalHouse !== undefined) {
             vassalHouse = factionData.vassalHouse;
         }
+
+        // 3. Оккупация: показываем, кто захватил
         if (factionData.captured && factionData.capturedByFaction) {
             isOccupied = true;
             occupierFaction = factionData.capturedByFaction;
-            let occupierName = (typeof FACTION_NAMES !== 'undefined' && FACTION_NAMES[occupierFaction]) 
-                ? FACTION_NAMES[occupierFaction] 
+            let occupierName = (typeof FACTION_NAMES !== 'undefined' && FACTION_NAMES[occupierFaction])
+                ? FACTION_NAMES[occupierFaction]
                 : occupierFaction;
             if (occupierFaction === 'enemy') occupierName = 'Вражеская фракция';
             occupationInfo = `<div style="margin-top:8px; color:#ff6b6b;"><strong>⚔️ Оккупировано:</strong> ${occupierName}</div>`;
         }
     }
 
+    // Название фракции по ID
     if (factionId && typeof FACTION_NAMES !== 'undefined' && FACTION_NAMES[factionId]) {
         factionName = FACTION_NAMES[factionId];
     }
 
+    // === Информация о вассале ===
+    // vassalHouse: ID дома | null (прямое управление) | undefined (нет данных)
     if (vassalHouse) {
         const vassalName = (typeof VASSAL_HOUSE_NAMES !== 'undefined' && VASSAL_HOUSE_NAMES[vassalHouse])
             ? VASSAL_HOUSE_NAMES[vassalHouse] : vassalHouse;
         vassalInfo = `<div><strong>Вассал:</strong> <span style="color:#ffd966;">${vassalName}</span></div>`;
-    } else if (vassalHouse === null) {
+    } else {
+        // null или undefined → прямое управление
         vassalInfo = `<div><strong>Прямое управление</strong></div>`;
-    } else if (settlement.isVassal && settlement.vassalHouse) {
-        const vassalName = (typeof VASSAL_HOUSE_NAMES !== 'undefined' && VASSAL_HOUSE_NAMES[settlement.vassalHouse])
-            ? VASSAL_HOUSE_NAMES[settlement.vassalHouse] : settlement.vassalHouse;
-        vassalInfo = `<div><strong>Вассал:</strong> <span style="color:#ffd966;">${vassalName}</span></div>`;
     }
 
-    const rhetoricName = (typeof RHETORIC_NAMES_RU !== 'undefined' && RHETORIC_NAMES_RU[rhetoricKey]) 
+    const rhetoricName = (typeof RHETORIC_NAMES_RU !== 'undefined' && RHETORIC_NAMES_RU[rhetoricKey])
         ? RHETORIC_NAMES_RU[rhetoricKey] : rhetoricKey;
-    const provinceName = (typeof PROVINCE_NAMES !== 'undefined' && PROVINCE_NAMES[settlement.province]) 
+    const provinceName = (typeof PROVINCE_NAMES !== 'undefined' && PROVINCE_NAMES[settlement.province])
         ? PROVINCE_NAMES[settlement.province] : settlement.province;
     const typeName = settlement.type === 'city' ? 'Город' : (settlement.type === 'castle' ? 'Замок' : 'Деревня');
 
@@ -863,7 +877,7 @@ function openSettlementModal(settlementId) {
     modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:10000;display:flex;justify-content:center;align-items:center';
     modal.innerHTML = `
         <div style="background:#1f1c14;border:2px solid #b87c4f;border-radius:24px;padding:25px;max-width:500px;width:90%;">
-            <h3 style="color:#ffd966;margin-top:0;">🏘️ ${settlement.name}</h3>
+            <h3 style="color:#ffd966;margin-top:0;">🏘️ ${escapeHtml(settlement.name)}</h3>
             <div style="margin:15px 0;">
                 <div><strong>Тип:</strong> ${typeName}</div>
                 <div><strong>Провинция:</strong> ${provinceName}</div>
@@ -886,6 +900,7 @@ function openSettlementModal(settlementId) {
         </div>
     `;
 
+    // Модалка должна рендериться внутри fullscreen-контейнера карты, если он активен
     let targetContainer = document.body;
     const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
     if (fullscreenElement && fullscreenElement.classList && fullscreenElement.classList.contains('map-container')) {
@@ -893,9 +908,11 @@ function openSettlementModal(settlementId) {
     }
     targetContainer.appendChild(modal);
 
+    // Координаты поселения для маршрутов
     const settlementCoords = toLeafletCoords(settlement.px, settlement.py);
     const latLng = L.latLng(settlementCoords[0], settlementCoords[1]);
 
+    // === Маршруты ===
     modal.querySelector('#startRouteBtn').onclick = () => {
         if (currentMode !== 'route') setMode('route');
         if (typeof clearTemp === 'function') clearTemp();
@@ -921,6 +938,7 @@ function openSettlementModal(settlementId) {
         modal.remove();
     };
 
+    // === Назначение вассала ===
     if (canAssign) {
         modal.querySelector('#assignVassalBtn').onclick = () => {
             modal.remove();
@@ -928,6 +946,7 @@ function openSettlementModal(settlementId) {
         };
     }
 
+    // === Оккупация ===
     if (!isOccupied) {
         modal.querySelector('#occupyBtn').onclick = () => {
             modal.remove();
@@ -935,20 +954,14 @@ function openSettlementModal(settlementId) {
         };
     }
 
+    // === Освобождение (снятие оккупации) ===
+    // Примечание: снимает флаг captured только у владельца. Запись в capturedSettlements
+    // оккупанта (если она есть) не удаляется. Для полного освобождения — используйте
+    // механику импорта файла освобождения или ручную очистку.
     if (isOccupied && isOwnedByCurrentFaction) {
         modal.querySelector('#liberateBtn').onclick = () => {
             if (confirm(`Освободить поселение "${settlement.name}"?`)) {
                 modal.remove();
-                // Снимаем оккупацию у владельца (удаляем из capturedSettlements оккупанта и снимаем флаг)
-                // Это сложнее, так как нужно найти оккупанта и удалить запись из его capturedSettlements.
-                // Но для простоты мы можем просто снять флаг у владельца, а запись у оккупанта останется.
-                // Однако это нарушит согласованность. Чтобы полностью освободить, нужно удалить запись у оккупанта.
-                // Для этого мы воспользуемся функцией removeCapturedSettlement, если она доступна.
-                // Если нет – просто снимаем флаг у владельца.
-                // Но лучше использовать существующую логику: освобождение через файл.
-                // Поэтому мы просто снимаем флаг у владельца (это не удалит запись у оккупанта, но сделает поселение снова доступным для владельца).
-                // Или мы можем вызвать функцию удаления из capturedSettlements оккупанта.
-                // Для простоты оставим только снятие флага у владельца.
                 updateSettlementInStorage(settlementId, {
                     captured: false,
                     capturedByFaction: null,
@@ -959,6 +972,7 @@ function openSettlementModal(settlementId) {
         };
     }
 
+    // === Закрытие ===
     modal.querySelector('#closeSettlementBtn').onclick = () => modal.remove();
 }
 
@@ -1071,9 +1085,21 @@ function loadAllFactionsProvinceData() {
             for (let pid in saved.provincesData) {
                 const prov = saved.provincesData[pid];
                 if (!prov || !prov.settlements) continue;
+
                 for (let settlement of prov.settlements) {
+                    // vassalHouse: приоритет у того, что записано в provincesData (включая явный null).
+                    // Если поле вообще не задано (undefined) — берём исходное значение из SETTLEMENTS_DB.
+                    let vassalValue;
+                    if (settlement.vassalHouse !== undefined) {
+                        vassalValue = settlement.vassalHouse;   // может быть ID дома или null (прямое управление)
+                    } else if (typeof SETTLEMENTS_DB !== 'undefined' && SETTLEMENTS_DB[settlement.id]) {
+                        vassalValue = SETTLEMENTS_DB[settlement.id].vassalHouse || null;
+                    } else {
+                        vassalValue = null;
+                    }
+
                     allSettlementsData[settlement.id] = {
-                        vassalHouse: settlement.vassalHouse || null,
+                        vassalHouse: vassalValue,
                         captured: settlement.captured || false,
                         capturedByFaction: settlement.capturedByFaction || null,
                         ownerFaction: ownerFaction
@@ -1085,22 +1111,27 @@ function loadAllFactionsProvinceData() {
         }
     }
 
-    // 3. НОВОЕ: обогащаем данными из центрального реестра
+    // 3. Обогащаем данными из центрального реестра
     //    Приоритет у реестра для ownerFaction — он точнее
     if (typeof getAllOwnersLatest === 'function') {
         try {
             const registryOwners = getAllOwnersLatest();
             for (let sid in registryOwners) {
                 const owner = registryOwners[sid];
+
                 if (!allSettlementsData[sid]) {
+                    // Записи ещё нет (фракция не хранится в localStorage) —
+                    // создаём с fallback на SETTLEMENTS_DB для vassalHouse.
+                    const dbSett = (typeof SETTLEMENTS_DB !== 'undefined') ? SETTLEMENTS_DB[sid] : null;
                     allSettlementsData[sid] = {
-                        vassalHouse: null,
+                        vassalHouse: dbSett ? (dbSett.vassalHouse || null) : null,
                         captured: false,
                         capturedByFaction: null,
                         ownerFaction: owner
                     };
                 } else {
-                    // Переопределяем ownerFaction — реестр главнее
+                    // Переопределяем ownerFaction — реестр главнее.
+                    // vassalHouse уже установлен на шаге 2 (из provincesData или SETTLEMENTS_DB), не трогаем.
                     allSettlementsData[sid].ownerFaction = owner;
                 }
             }

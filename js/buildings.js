@@ -2,7 +2,7 @@
 // МОДУЛЬ 09: buildings.js (версия 6.0 – финальная)
 // Полный перезаписанный файл с учётом всех правок.
 // ============================================================================
-// загружено на гитхаб 16.10.2026
+// загружено на гитхаб 06.12.2026
 // ========== 1. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ ВАССАЛОВ ==========
 // Функция для красивой отрисовки стоимости постройки с PNG-иконками
 function formatBuildingCostHTML(cost) {
@@ -361,159 +361,143 @@ function createCollapsibleGroup(title, settlements) {
 }
 
 function renderSettlementCard(settlement, container) {
-    // Проверяем, что settlement и container существуют
     if (!settlement || !container) return;
 
-    // Безопасно получаем тип поселения
+    // 1. Определяем базовую информацию
     const typeInfo = (typeof SETTLEMENT_TYPES !== 'undefined' && SETTLEMENT_TYPES[settlement.type]) 
         ? SETTLEMENT_TYPES[settlement.type] 
         : { name: settlement.type || 'Поселение', slots: 3 };
+    
     const maxSlots = getMaxSlotsForSettlement(settlement, settlement.id);
-    const usedSlots = settlement.buildings.length;
-    const freeSlots = maxSlots - usedSlots;
-    const vassalId = getVassalForSettlement(settlement.id);
-    const isVassal = !!vassalId;
     const isCaptured = settlement.captured === true;
-
-    let vassalBadge = '';
-    let cardStyle = '';
-    if (isVassal) {
-        const vassalName = getVassalNameById(vassalId);
-        vassalBadge = `<div class="vassal-badge" style="background:#3a2a1c; border-radius:12px; padding:2px 8px; font-size:0.7rem; display:inline-block; margin-left:8px;">🛡️ Вассал: ${escapeHtml(vassalName)}</div>`;
-        cardStyle = 'border-left: 4px solid #b8860b;';
-    }
-    if (isCaptured) {
-        cardStyle += ' border: 2px solid #ff4444; opacity: 0.8;';
-    }
-
-    const slotInfo = isVassal ? `(вассал, 50% слотов: ${usedSlots}/${maxSlots})` : `${usedSlots}/${maxSlots}`;
-    let captureBtn = '';
-    if (!isCaptured) {
-        captureBtn = `<button class="capture-settlement-btn" data-id="${settlement.id}" style="background:#7a2a2a; padding:2px 8px; font-size:0.7rem;">🏴 Захвачено</button>`;
-    } else {
-        captureBtn = `<button class="liberate-settlement-btn" data-id="${settlement.id}" style="background:#3a6b3a; padding:2px 8px; font-size:0.7rem;">🕊️ Освободить</button>`;
-    }
-    let capturedPlack = '';
-    if (isCaptured) {
-        capturedPlack = `<div style="background:#ff4444; color:white; padding:2px 8px; border-radius:8px; font-size:0.8rem; margin-top:5px;">⚔️ Захвачено врагом</div>`;
+    const vassalId = getVassalForSettlement(settlement.id);
+    
+    // 2. Определяем герб (вассала или главного рода)
+    let emblemPath = 'icons/emblem/default_coat.png';
+    let ownerName = 'Главный род';
+    
+    if (vassalId) {
+        if (typeof VASSAL_ICONS !== 'undefined' && VASSAL_ICONS[vassalId]) {
+            emblemPath = VASSAL_ICONS[vassalId].coat;
+            ownerName = VASSAL_ICONS[vassalId].name || 'Вассал';
+        }
+    } else if (typeof FACTION_MAIN_COATS !== 'undefined' && FACTION_MAIN_COATS[window.currentFaction]) {
+        emblemPath = FACTION_MAIN_COATS[window.currentFaction];
     }
 
+    // 3. Считаем суммарные бонусы от всех построек
+    let totalIncome = { wood: 0, stone: 0, iron: 0, gold: 0, ers: 0 };
+    let specialsHtml = '';
+
+    for (let b of settlement.buildings) {
+        if (!b.completed || isCaptured) continue;
+        
+        // Ресурсы
+        if (b.income) {
+            totalIncome.wood += b.income.wood || 0;
+            totalIncome.stone += b.income.stone || 0;
+            totalIncome.iron += b.income.iron || 0;
+            totalIncome.gold += b.income.gold || 0;
+            totalIncome.ers += b.income.ers || 0;
+        }
+        
+        // Спецэффекты (берем из глобального словаря в databases.js)
+        if (b.special) {
+            const effectText = (window.SPECIAL_EFFECTS_NAMES && window.SPECIAL_EFFECTS_NAMES[b.special]) 
+                ? window.SPECIAL_EFFECTS_NAMES[b.special] 
+                : b.special;
+            specialsHtml += `<div class="bonus-row special">✨ ${effectText}</div>`;
+        }
+    }
+
+    // 4. Строим сетку слотов
+    let slotsHtml = '';
+    for (let i = 0; i < maxSlots; i++) {
+        const b = settlement.buildings[i];
+        if (!b) {
+            // Пустой слот
+            slotsHtml += `
+                <div class="slot-v2 empty" onclick="showBuildingSelector('${settlement.id}')" title="Построить">
+                    <div class="slot-v2-icon">➕</div>
+                    <div class="slot-v2-name">Пусто</div>
+                </div>`;
+        } else if (!b.completed) {
+            // Строится
+            const progress = b.remainingTurns ? `⏳ ${b.remainingTurns}` : '⏳';
+            slotsHtml += `
+                <div class="slot-v2 building" onclick="showExistingBuildingModal('${settlement.id}', '${b.id}')" title="${escapeHtml(b.name)} (строится)">
+                    <div class="slot-v2-icon">🏗️</div>
+                    <div class="slot-v2-name">${progress}</div>
+                </div>`;
+        } else {
+            // Построено
+            const icon = b.category === 'military' ? '⚔️' : (b.category === 'religious' ? '⛪' : (b.category === 'resource' ? '⛏️' : '🏠'));
+            slotsHtml += `
+                <div class="slot-v2 filled" onclick="showExistingBuildingModal('${settlement.id}', '${b.id}')" title="${escapeHtml(b.name)}">
+                    <div class="slot-v2-icon">${icon}</div>
+                    <div class="slot-v2-name">${escapeHtml(b.name)}</div>
+                </div>`;
+        }
+    }
+
+    // 5. Получаем армии, стоящие в этом поселении (гарнизон)
+    const garrisonArmies = (window.armies || []).filter(a => a.factionId === window.currentFaction && a.garrison === settlement.id);
+
+    // 6. Собираем итоговую карточку
     const card = document.createElement('div');
-    card.className = 'settlement-card';
-    card.style.cssText = cardStyle;
-    card.setAttribute('data-settlement-id', settlement.id);
+    card.className = 'settlement-card-v2' + (isCaptured ? ' captured' : '');
+    
     card.innerHTML = `
-        <div class="settlement-header">
-            <div>
-                <span class="settlement-name">🏘️ ${escapeHtml(settlement.name)}</span>
-                <span class="settlement-type">${typeInfo.name}</span>
-                ${vassalBadge}
-                ${capturedPlack}
+        <!-- ШАПКА -->
+        <div class="settlement-header-v2">
+            <img src="${emblemPath}" class="settlement-emblem" onerror="this.src='icons/emblem/default_coat.png'">
+            <div class="settlement-title-info">
+                <div class="settlement-name-v2">
+                    🏘️ ${escapeHtml(settlement.name)} 
+                    <span style="font-size:0.8rem; color:#8a7a5a; font-weight:normal;">(${typeInfo.name})</span>
+                    ${isCaptured ? '<span style="color:#ff4444; font-size:0.8rem;">⚔️ Захвачено</span>' : ''}
+                </div>
+                <div class="settlement-vassal-info">
+                    🛡️ Владелец: ${escapeHtml(ownerName)}
+                </div>
             </div>
-            <div class="slots-info">
-                📦 Слоты: ${slotInfo}
-                ${!isCaptured && freeSlots > 0 ? `<button class="build-btn" data-id="${settlement.id}" style="font-size:0.7rem; padding:2px 8px;">🏗️ Строить</button>` : ''}
-                <button onclick="openSettlementEditModal('${settlement.id}')" style="font-size:0.7rem; padding:2px 8px;">✏️</button>
-                ${captureBtn}
+            <div style="display:flex; gap:10px;">
+                ${!isCaptured ? `<button class="btn-small" onclick="openSettlementEditModal('${settlement.id}')" style="background:#3a5a2a; padding:6px 12px; border-radius:6px;">✏️</button>` : ''}
             </div>
         </div>
-        <div class="buildings-list" id="buildings-${settlement.id}"></div>
-    `;
-    const buildingsDiv = card.querySelector(`#buildings-${settlement.id}`);
 
-    // --- Строящееся поселение (completed === false) ---
-    if (settlement.completed === false) {
-        const totalTime = settlement.remainingTurns || 0;
-        const current = (settlement.totalBuildTime || totalTime) - totalTime;
-        const percent = totalTime > 0 ? Math.floor((current / (settlement.totalBuildTime || totalTime)) * 100) : 0;
-        const buildingDiv = document.createElement('div');
-        buildingDiv.className = 'building-item';
-        buildingDiv.innerHTML = `
-            <span class="building-name">🏗️ Строится поселение (${escapeHtml(settlement.name)})</span>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <div class="building-progress"><div class="building-progress-fill" style="width: ${percent}%;"></div></div>
-                <span>${totalTime} ход(ов)</span>
+        <!-- ТЕЛО (Слоты + Бонусы) -->
+        <div class="settlement-body-v2">
+            <div class="settlement-slots-grid">
+                ${slotsHtml}
             </div>
-        `;
-        buildingsDiv.appendChild(buildingDiv);
-        container.appendChild(card);
-        return;   // ← РАННИЙ ВЫХОД: не обрабатываем здания, пока поселение не готово
-    }
+            
+            <div class="settlement-bonus-panel">
+                <div class="bonus-panel-title">📊 Бонусы поселения</div>
+                ${totalIncome.wood > 0 ? `<div class="bonus-row"><span>🪵 Дерево:</span><span>+${totalIncome.wood}</span></div>` : ''}
+                ${totalIncome.stone > 0 ? `<div class="bonus-row"><span>🪨 Камень:</span><span>+${totalIncome.stone}</span></div>` : ''}
+                ${totalIncome.iron > 0 ? `<div class="bonus-row"><span>⚙️ Железо:</span><span>+${totalIncome.iron}</span></div>` : ''}
+                ${totalIncome.gold > 0 ? `<div class="bonus-row"><span>👑 Золото:</span><span>+${totalIncome.gold}</span></div>` : ''}
+                ${totalIncome.ers > 0 ? `<div class="bonus-row"><span>💰 Эрсы:</span><span>+${totalIncome.ers}</span></div>` : ''}
+                ${specialsHtml}
+                ${(totalIncome.wood === 0 && totalIncome.stone === 0 && totalIncome.iron === 0 && totalIncome.gold === 0 && totalIncome.ers === 0 && !specialsHtml) 
+                    ? '<div style="font-size:0.75rem; color:#8a7a5a; text-align:center; font-style:italic;">Нет активных бонусов</div>' : ''}
+            </div>
+        </div>
 
-    // --- Обычные здания (поселение уже построено) ---
-    for (let building of settlement.buildings) {
-        const buildingDiv = document.createElement('div');
-        buildingDiv.className = 'building-item';
-        const isActive = !isCaptured && building.completed;
-
-        if (isActive) {
-			const upgradeAvailable = (building.level === 1 && (typeof buildingsCatalog !== 'undefined') && buildingsCatalog[building.baseName] && buildingsCatalog[building.baseName].upgrade);
-			const upgradeBtn = upgradeAvailable && !isCaptured ? `<button class="upgrade-btn" data-settlement="${settlement.id}" data-building-id="${building.id}" style="font-size:0.7rem; padding:2px 6px;">🔧 Улучшить</button>` : '';
-			const demolishBtn = `<button class="demolish-btn" data-settlement-id="${settlement.id}" data-building-id="${building.id}" style="background:#7a2a2a; padding:2px 6px; font-size:0.6rem; margin-left:4px;" title="Снести (1 ход)">🏚️ Снести</button>`;
-			
-			if (building.isDummy) {
-				buildingDiv.innerHTML = `<span class="building-name" style="opacity:0.5; text-decoration: line-through;">🚫 ${escapeHtml(building.name)} (неактивна)</span>
-					<button class="detail-building-btn" data-building-id="${building.id}" data-settlement-id="${settlement.id}" style="font-size:0.7rem; padding:2px 6px;">🔍 Подробнее</button>`;
-			} else {
-				buildingDiv.innerHTML = `<span class="building-name">✅ ${escapeHtml(building.name)} (ур.${building.level})</span>
-					<button class="detail-building-btn" data-building-id="${building.id}" data-settlement-id="${settlement.id}" style="font-size:0.7rem; padding:2px 6px;">🔍 Подробнее</button>
-					${upgradeBtn}
-					${demolishBtn}`;
-			}
-		} else if (!building.completed) {
-			const totalTime = (typeof buildingsCatalog !== 'undefined' && buildingsCatalog[building.baseName]) ? buildingsCatalog[building.baseName].buildTime : 3;
-			const remaining = building.remainingTurns;
-			const percent = ((totalTime - remaining) / totalTime) * 100;
-			const isFrozen = building.frozen === true;
-			const statusText = isFrozen ? '❄️ Заморожено' : `🔨 ${remaining} ход(ов)`;
-			const progressColor = isFrozen ? '#88aaff' : '#ffd966';
-			
-			buildingDiv.innerHTML = `<span class="building-name">🔨 ${escapeHtml(building.name)}</span>
-				<button class="detail-building-btn" data-building-id="${building.id}" data-settlement-id="${settlement.id}" style="font-size:0.7rem; padding:2px 6px;">🔍 Подробнее</button>
-				<div style="display:flex; align-items:center; gap:8px;">
-					<div class="building-progress"><div class="building-progress-fill" style="width: ${percent}%; background: ${progressColor};"></div></div>
-					<span>${statusText}</span>
-				</div>
-				<div style="display:flex; gap:4px; margin-top:4px;">
-					<button class="cancel-build-btn" data-settlement-id="${settlement.id}" data-building-id="${building.id}" style="background:#7a2a2a; padding:2px 6px; font-size:0.6rem;" title="Отменить (возврат 50%)">✖ Отменить</button>
-					${isFrozen 
-						? `<button class="unfreeze-build-btn" data-settlement-id="${settlement.id}" data-building-id="${building.id}" style="background:#3a6b3a; padding:2px 6px; font-size:0.6rem;" title="Разморозить">▶ Разморозить</button>`
-						: `<button class="freeze-build-btn" data-settlement-id="${settlement.id}" data-building-id="${building.id}" style="background:#b8860b; padding:2px 6px; font-size:0.6rem;" title="Заморозить">⏸ Заморозить</button>`
-					}
-				</div>`;
-		} else {
-            buildingDiv.innerHTML = `<span class="building-name" style="opacity:0.5;">🚫 ${escapeHtml(building.name)} (захвачено)</span>
-                <button class="detail-building-btn" data-building-id="${building.id}" data-settlement-id="${settlement.id}" style="font-size:0.7rem; padding:2px 6px;">🔍 Подробнее</button>`;
-        }
-        buildingsDiv.appendChild(buildingDiv);
-    }
-
-    if (!isCaptured && freeSlots > 0) {
-        const freeSlotDiv = document.createElement('div');
-        freeSlotDiv.className = 'free-slot';
-        freeSlotDiv.innerText = `Свободно слотов: ${freeSlots}`;
-        buildingsDiv.appendChild(freeSlotDiv);
-    } else if (!isCaptured && usedSlots === 0) {
-        const emptyDiv = document.createElement('div');
-        emptyDiv.className = 'free-slot';
-        emptyDiv.innerText = 'Нет построек. Нажмите "Строить".';
-        buildingsDiv.appendChild(emptyDiv);
-    }
-
+        <!-- ПОДВАЛ (Гарнизон) -->
+        <div style="padding: 0 18px 16px 18px;">
+            <div class="garrison-section">
+                <div class="garrison-header">
+                    <div class="garrison-title">🛡️ Гарнизон</div>
+                    <button class="garrison-btn" onclick="openStationArmyModal('${settlement.id}')">➕ Добавить армию</button>
+                </div>
+                ${renderGarrisonListHtml(settlement.id, garrisonArmies)}
+            </div>
+        </div>
+    `;
+    
     container.appendChild(card);
-
-    // Навешиваем обработчики для кнопок "Подробнее" внутри этой карточки
-    card.querySelectorAll('.detail-building-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const buildingId = btn.dataset.buildingId;
-            const settlementId = btn.dataset.settlementId;
-            const settlement = provincesData[currentProvince]?.settlements.find(s => s.id === settlementId);
-            const building = settlement?.buildings.find(b => b.id === buildingId);
-            if (building && settlement) {
-                showBuildingDetailForSettlement(building, settlement.name);
-            }
-        });
-    });
 }
 
 // ========== 7. РАСПРЕДЕЛЕНИЕ НАСЕЛЕНИЯ ==========
@@ -1090,32 +1074,12 @@ function showBuildingDetailModal(buildingKey, settlementId) {
         if (inc.ers) parts.push(`💰 Эрсы: +${inc.ers}/ход`);
         if (parts.length) effectsHtml += `<div><strong>📦 Доход:</strong> ${parts.join(', ')}</div>`;
     }
-    if (buildingDef.special) {
-        const specialMap = {
-            "conscriptionBonus5": "⚔️ +5% к призывному резерву",
-            "conscriptionBonus10": "⚔️ +10% к призывному резерву",
-            "siegeWorkshop": "🏗️ Позволяет строить осадные орудия",
-            "siegeWorkshopPlus": "🏗️ Улучшенные осадные орудия",
-            "coinExchange1200": "🪙 Обмен золота по курсу 1→1200 эрсов",
-            "coinExchange1700": "🪙 Обмен золота по курсу 1→1700 эрсов",
-            "ironBonus20": "⚙️ +20% к добыче железа",
-            "goldBonus20": "👑 +20% к добыче золота",
-            "tradeBonus15": "📈 +15% к доходу от торговли",
-            "tradeBonus30": "📈 +30% к доходу от торговли",
-            "tavern": "🍺 Открывает наёмников (дварфы и др.)",
-            "tavernPlus": "🍺 Улучшенная таверна, +5 к доходу от торговли",
-            "altarVarsis": "⛪ +7% призывного резерва людей/дварфов, доступ к «Мясникам Варсиса»",
-            "sanctuaryTeama": "⛩️ +7% призывного резерва оку/гоблинов, +5% к рождаемости",
-            "templeVarsiteya": "🛕 +10% призывного резерва (заменяет Алтарь и Святилище)",
-            "pantheon": "🏛️ +15% призывного резерва, +15% рождаемости (заменяет все религ. бонусы)",
-			"temple_Eliar": "⛪ +7% к призывному резерву, +5% к рождаемости, −5% к коррупции", //(Храм молодого бога Элиара)
-			"deepWell": "💧 Пока не даёт эффектов. Задел на будущее — возможно, в будущих обновлениях колодец начнёт влиять на смертность или эпидемии.",
-			"populationGrowthBonus1": "👶 +1% к росту населения провинции каждый ход.",
-			"rainbowSnails": "🐌 Пока не даёт эффектов. Задел на будущее — экзотическое производство.",
-        };
-        const effectText = specialMap[buildingDef.special] || `✨ Особая механика: ${buildingDef.special}`;
-        effectsHtml += `<div><strong>🔮 Эффект:</strong> ${effectText}</div>`;
-    }
+        if (buildingDef.special) {
+            const effectText = (window.SPECIAL_EFFECTS_NAMES && window.SPECIAL_EFFECTS_NAMES[buildingDef.special]) 
+                ? window.SPECIAL_EFFECTS_NAMES[buildingDef.special] 
+                : `✨ Особая механика: ${buildingDef.special}`;
+            effectsHtml += `<div><strong>🔮 Эффект:</strong> ${effectText}</div>`;
+        }
     if (!effectsHtml) effectsHtml = '<div>Нет специальных эффектов.</div>';
 
     // Информация о лимите
@@ -1180,31 +1144,13 @@ function showBuildingDetailForSettlement(building, settlementName) {
     let effectText = 'Нет';
     if (!isDummy) {
         if (catalogEntry && catalogEntry.special) {
-            const specialMap = {
-                "conscriptionBonus5": "⚔️ +5% к призывному резерву",
-                "conscriptionBonus10": "⚔️ +10% к призывному резерву",
-                "siegeWorkshop": "🏗️ Позволяет строить осадные орудия",
-                "siegeWorkshopPlus": "🏗️ Улучшенные осадные орудия",
-                "coinExchange1200": "🪙 Обмен золота по курсу 1→1200 эрсов",
-                "coinExchange1700": "🪙 Обмен золота по курсу 1→1700 эрсов",
-                "ironBonus20": "⚙️ +20% к добыче железа",
-                "goldBonus20": "👑 +20% к добыче золота",
-                "tradeBonus15": "📈 +15% к доходу от торговли",
-                "tradeBonus30": "📈 +30% к доходу от торговли",
-                "tavern": "🍺 Открывает наёмников (дварфы и др.)",
-                "tavernPlus": "🍺 Улучшенная таверна, +5 к доходу от торговли",
-                "altarVarsis": "⛪ +7% призывного резерва людей/дварфов, доступ к «Мясникам Варсиса»",
-                "sanctuaryTeama": "⛩️ +7% призывного резерва оку/гоблинов, +5% к рождаемости",
-                "templeVarsiteya": "🛕 +10% призывного резерва (заменяет Алтарь и Святилище)",
-                "pantheon": "🏛️ +15% призывного резерва, +15% рождаемости (заменяет все религ. бонусы)",
-				"temple_Eliar": "⛪ +7% к призывному резерву, +5% к рождаемости, −5% к коррупции", //(Храм молодого бога Элиара)
-				"deepWell": "💧 Пока не даёт эффектов. Задел на будущее — возможно, в будущих обновлениях колодец начнёт влиять на смертность или эпидемии.",
-				"populationGrowthBonus1": "👶 +1% к росту населения провинции каждый ход.",
-				"rainbowSnails": "🐌 Пока не даёт эффектов. Задел на будущее — экзотическое производство.",
-            };
-            effectText = specialMap[catalogEntry.special] || `✨ ${catalogEntry.special}`;
+            effectText = (window.SPECIAL_EFFECTS_NAMES && window.SPECIAL_EFFECTS_NAMES[catalogEntry.special]) 
+                ? window.SPECIAL_EFFECTS_NAMES[catalogEntry.special] 
+                : `✨ ${catalogEntry.special}`;
         } else if (building.special) {
-            effectText = `✨ ${building.special}`;
+            effectText = (window.SPECIAL_EFFECTS_NAMES && window.SPECIAL_EFFECTS_NAMES[building.special]) 
+                ? window.SPECIAL_EFFECTS_NAMES[building.special] 
+                : `✨ ${building.special}`;
         }
     }
     
@@ -2787,7 +2733,210 @@ function isAlchemyDistrictActive() {
     }
     return false;
 }
+function showExistingBuildingModal(settlementId, buildingId) {
+    const settlement = provincesData[currentProvince]?.settlements.find(s => s.id === settlementId);
+    if (!settlement) return;
+    const building = settlement.buildings.find(b => b.id === buildingId);
+    if (!building) return;
 
+    const baseDef = buildingsCatalog[building.baseName] || {};
+    const upgradeDef = baseDef.upgrade;
+
+    let bodyHtml = '';
+    let actionButtonsHtml = '';
+
+    if (!building.completed) {
+        // === ЗДАНИЕ СТРОИТСЯ ===
+        const totalTime = (baseDef.buildTime || 1);
+        const remaining = building.remainingTurns || 1;
+        const progress = Math.max(0, Math.min(100, ((totalTime - remaining) / totalTime) * 100));
+        
+        bodyHtml = `
+            <div style="margin:15px 0; font-size:0.9rem; line-height:1.5; color:#d4c9b8;">
+                ${baseDef.description || 'Описание отсутствует.'}
+            </div>
+            <div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:8px; margin-bottom:15px;">
+                <strong style="color:#ffd966; display:block; margin-bottom:8px;">🏗️ Статус строительства:</strong>
+                <div style="margin-bottom:5px;">Осталось ходов: <strong>${remaining}</strong></div>
+                <div class="building-progress">
+                    <div class="building-progress-fill" style="width: ${progress}%; background: ${building.frozen ? '#88aaff' : '#ffd966'};"></div>
+                </div>
+                ${building.frozen ? '<div style="color:#88aaff; margin-top:8px;">❄️ Заморожено</div>' : ''}
+            </div>
+        `;
+        
+        actionButtonsHtml = `
+            <button onclick="cancelBuilding('${settlementId}', '${buildingId}'); document.getElementById('existingBuildingModal').remove();" 
+                    style="background:#7a2a2a; padding:8px 20px; margin-right:10px;">✖ Отменить</button>
+            ${building.frozen 
+                ? `<button onclick="unfreezeBuilding('${settlementId}', '${buildingId}'); document.getElementById('existingBuildingModal').remove();" style="background:#3a6b3a; padding:8px 20px; margin-right:10px;">▶ Разморозить</button>`
+                : `<button onclick="freezeBuilding('${settlementId}', '${buildingId}'); document.getElementById('existingBuildingModal').remove();" style="background:#b8860b; padding:8px 20px; margin-right:10px;">⏸ Заморозить</button>`
+            }
+        `;
+    } else {
+        // === ЗДАНИЕ ПОСТРОЕНО ===
+        let upgradeHtml = '';
+        if (upgradeDef && building.level === 1) {
+            const costStr = formatBuildingCostHTML(upgradeDef.cost);
+            upgradeHtml = `
+                <div style="margin-top:20px; padding:15px; background:rgba(184,134,11,0.15); border:1px solid #b8860b; border-radius:8px;">
+                    <h4 style="color:#ffd966; margin-top:0; margin-bottom:10px;">⬆️ Доступно улучшение: ${upgradeDef.name}</h4>
+                    <div style="font-size:0.85rem; color:#cfc294; margin-bottom:10px;">
+                        <strong>Новые характеристики:</strong><br>
+                        ${upgradeDef.income ? Object.entries(upgradeDef.income).filter(([k,v])=>v>0).map(([k,v]) => `+${v} ${RESOURCES_REGISTRY[k]?.name || k}`).join(', ') : 'Особые эффекты'}
+                    </div>
+                    <div style="font-size:0.85rem; margin-bottom:15px;">
+                        <strong>Стоимость:</strong> ${costStr}
+                    </div>
+                    <button onclick="startBuilding('${settlementId}', '${building.baseName}', true, provincesData[currentProvince].settlements.find(s=>s.id==='${settlementId}').buildings.find(b=>b.id==='${buildingId}')); document.getElementById('existingBuildingModal').remove();" 
+                            style="background:#3a6b3a; width:100%; padding:8px;">🔨 Улучшить</button>
+                </div>
+            `;
+        } else if (building.level > 1) {
+            upgradeHtml = `<div style="margin-top:15px; color:#8bc34a; text-align:center;">✨ Постройка максимального уровня</div>`;
+        }
+
+        bodyHtml = `
+            <div style="margin:15px 0; font-size:0.9rem; line-height:1.5; color:#d4c9b8;">
+                ${baseDef.description || 'Описание отсутствует.'}
+            </div>
+            <div style="background:rgba(0,0,0,0.3); padding:12px; border-radius:8px; margin-bottom:15px;">
+                <strong style="color:#ffd966; display:block; margin-bottom:8px;">📦 Текущие эффекты:</strong>
+                ${building.income ? Object.entries(building.income).filter(([k,v])=>v>0).map(([k,v]) => `<div>+${v} ${RESOURCES_REGISTRY[k]?.name || k}/ход</div>`).join('') : ''}
+                ${building.special ? `<div style="color:#8bc34a;">✨ ${escapeHtml((window.SPECIAL_EFFECTS_NAMES && window.SPECIAL_EFFECTS_NAMES[building.special]) ? window.SPECIAL_EFFECTS_NAMES[building.special] : building.special)}</div>` : ''}
+            </div>
+            ${upgradeHtml}
+        `;
+        
+        actionButtonsHtml = `
+            <button onclick="demolishBuilding('${settlementId}', '${buildingId}'); document.getElementById('existingBuildingModal').remove();" 
+                    style="background:#7a2a2a; padding:8px 20px; margin-right:10px;">🏚️ Снести</button>
+        `;
+    }
+
+    const modal = document.createElement('div');
+    modal.id = 'existingBuildingModal';
+    modal.className = 'modal';
+    modal.style.cssText = 'display:flex; z-index:10000;';
+    
+    modal.innerHTML = `
+        <div class="modal-content" style="max-width:500px;">
+            <h2 style="color:#ffd966; margin-top:0; display:flex; align-items:center; gap:10px;">
+                🏠 ${escapeHtml(building.name)} <span style="font-size:0.8rem; color:#8a7a5a;">(Ур. ${building.level})</span>
+            </h2>
+            
+            ${bodyHtml}
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; border-top:1px solid rgba(160,120,80,0.3); padding-top:15px;">
+                <div>
+                    ${actionButtonsHtml}
+                </div>
+                <button onclick="document.getElementById('existingBuildingModal').remove()" style="background:#5e3a22; padding:8px 20px;">Закрыть</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+// Отрисовка списка армий в гарнизоне
+function renderGarrisonListHtml(settlementId, armies) {
+    if (!armies || armies.length === 0) {
+        return `<div style="text-align:center; font-size:0.8rem; color:#8a7a5a; font-style:italic; padding:8px; background:rgba(0,0,0,0.2); border-radius:6px;">В гарнизоне нет войск</div>`;
+    }
+
+    return armies.map(army => {
+        const totalUnits = army.units.reduce((sum, u) => sum + (u.count || 0), 0);
+        const wounded = army.units.reduce((sum, u) => sum + (u.wounded || 0), 0);
+        
+        return `
+            <div class="garrison-army-row">
+                <div class="garrison-army-info">
+                    <strong>${escapeHtml(army.name)}</strong>
+                    <span class="garrison-army-meta">
+                        👑 ${escapeHtml(army.commander || 'Не назначен')} | 👥 ${totalUnits} чел. 
+                        ${wounded > 0 ? `<span style="color:#ff6b6b;">(ранено: ${wounded})</span>` : ''}
+                    </span>
+                </div>
+                <div class="garrison-army-actions">
+                    <button class="garrison-btn" onclick="openRecruitPanel('${army.id}')" title="Нанять войска">🛒</button>
+                    <button class="garrison-btn danger" onclick="unstationArmy('${army.id}')" title="Вывести из гарнизона">🚫</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+window.renderGarrisonListHtml = renderGarrisonListHtml;
+
+// Модалка выбора армии для гарнизона
+function openStationArmyModal(settlementId) {
+    const settlement = provincesData[currentProvince]?.settlements.find(s => s.id === settlementId);
+    if (!settlement) return;
+
+    const availableArmies = (window.armies || []).filter(a => 
+        a.factionId === window.currentFaction && a.garrison !== settlementId
+    );
+
+    let listHtml = '';
+    if (availableArmies.length === 0) {
+        listHtml = '<div style="color:#8a7a5a; text-align:center; font-size:0.85rem; padding:10px;">Нет свободных армий</div>';
+    } else {
+        listHtml = availableArmies.map(a => {
+            const totalUnits = a.units.reduce((s,u)=>s+(u.count||0),0);
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.3); padding:10px; border-radius:6px; margin-bottom:8px; border:1px solid rgba(160,120,80,0.2);">
+                    <div style="font-size:0.85rem; color:#f0e3c8;">
+                        <strong>${escapeHtml(a.name)}</strong><br>
+                        <span style="font-size:0.75rem; color:#8a7a5a;">👑 ${escapeHtml(a.commander)} | 👥 ${totalUnits} чел.</span>
+                    </div>
+                    <button onclick="stationArmy('${a.id}', '${settlementId}'); document.getElementById('stationArmyModal').remove();" style="background:#3a6b3a; padding:4px 12px; font-size:0.75rem;">Призвать</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    const modal = document.createElement('div');
+    modal.id = 'stationArmyModal';
+    modal.className = 'modal';
+    modal.style.cssText = 'display:flex; z-index:10000;';
+    modal.innerHTML = `
+        <div class="modal-content" style="max-width:450px;">
+            <h3 style="color:#ffd966; margin-top:0;">🛡️ Разместить армию в "${escapeHtml(settlement.name)}"</h3>
+            <div style="margin:15px 0; max-height:300px; overflow-y:auto;">
+                <h4 style="color:#cfc294; margin-bottom:8px; font-size:0.9rem;">Свободные армии:</h4>
+                ${listHtml}
+            </div>
+            <div style="text-align:center; border-top:1px solid rgba(160,120,80,0.3); padding-top:15px; display:flex; flex-direction:column; gap:8px;">
+                <button onclick="createNewArmy(); document.getElementById('stationArmyModal').remove();" style="background:#b8860b; padding:8px 20px; width:100%;">➕ Создать новую армию</button>
+                <button onclick="document.getElementById('stationArmyModal').remove()" style="background:#5e3a22; padding:8px 20px; width:100%;">Закрыть</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+window.openStationArmyModal = openStationArmyModal;
+
+// Прикрепление армии к поселению
+function stationArmy(armyId, settlementId) {
+    if (typeof updateArmyInfo === 'function') {
+        updateArmyInfo(armyId, { garrison: settlementId });
+        if (typeof addGlobalLog === 'function') addGlobalLog(`🛡️ Армия размещена в гарнизоне.`, 'army');
+        // Обновляем UI провинции, чтобы карточка поселения перерисовалась
+        if (typeof refreshBuildingsUI === 'function') refreshBuildingsUI();
+    }
+}
+window.stationArmy = stationArmy;
+
+// Вывод армии из гарнизона
+function unstationArmy(armyId) {
+    if (confirm('Вывести армию из гарнизона? Она станет свободной.')) {
+        if (typeof updateArmyInfo === 'function') {
+            updateArmyInfo(armyId, { garrison: null });
+            if (typeof addGlobalLog === 'function') addGlobalLog(`🚶 Армия выведена из гарнизона.`, 'army');
+            if (typeof refreshBuildingsUI === 'function') refreshBuildingsUI();
+        }
+    }
+}
+window.unstationArmy = unstationArmy;
+window.showExistingBuildingModal = showExistingBuildingModal;
 // Экспорт
 window.isAlchemyDistrictActive = isAlchemyDistrictActive;
 window.demolishBuilding = demolishBuilding;

@@ -1,19 +1,20 @@
 // ============================================================================
-// МОДУЛЬ 03: helpers.js
+// МОДУЛЬ 03: helpers.js (ОПТИМИЗИРОВАННАЯ ВЕРСИЯ)
 // Вспомогательные функции (форматирование, логи, геометрия, DOM)
 // ============================================================================
-// загружено на гитхаб 26.09.26
+// Убраны дубликаты (advanceWeek, updateGlobalDateDisplay, 
+// повторный getCurrentDateString) и пустые заглушки.
+// ============================================================================
+
 // ========== 1. ГЕНЕРАЦИЯ УНИКАЛЬНЫХ ID ==========
 
 /**
  * Генерирует уникальный идентификатор
- * @returns {string} UUID или временная метка + случайное число
  */
 function generateId() {
     if (typeof crypto !== 'undefined' && crypto.randomUUID) {
         return crypto.randomUUID();
     }
-    // ИСПРАВЛЕНО: было Date.now() '-' ... (без плюса)
     return Date.now() + '-' + Math.random().toString(36).substr(2, 9);
 }
 
@@ -21,37 +22,30 @@ function generateId() {
 
 /**
  * Форматирует дату в читаемый вид
- * @param {number} week - неделя (1-4)
- * @param {number} month - месяц (1-12)
- * @param {number} year - год
- * @returns {string} "X неделя месяца, YYYY год"
  */
 function getDateString(week, month, year) {
-    const monthNames = MONTH_NAMES || ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+    const monthNames = (typeof MONTH_NAMES !== 'undefined') ? MONTH_NAMES : ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
     return `${week} неделя ${monthNames[month-1]}, ${year} год`;
 }
 
 /**
- * Форматирует дату из объекта GameState
- * @returns {string}
+ * Возвращает текущую игровую дату в виде строки
+ * (Единственное определение, дубликат удалён)
  */
 function getCurrentDateString() {
-    const week = (typeof peopleState !== 'undefined') ? peopleState.currentWeek : 1;
-    const month = (typeof peopleState !== 'undefined') ? peopleState.currentMonth : 5;
-    const year = (typeof peopleState !== 'undefined') ? peopleState.currentYear : 1598;
-    const monthNames = (typeof MONTH_NAMES !== 'undefined') ? MONTH_NAMES : [
-        "января", "февраля", "марта", "апреля", "мая", "июня",
-        "июля", "августа", "сентября", "октября", "ноября", "декабря"
-    ];
-    return `${week} неделя ${monthNames[month - 1]}, ${year} год`;
+    if (typeof GameState !== 'undefined') {
+        const time = GameState.getTime();
+        return getDateString(time.week, time.month, time.year);
+    } else if (typeof peopleState !== 'undefined') {
+        return getDateString(peopleState.currentWeek, peopleState.currentMonth, peopleState.currentYear);
+    }
+    return getDateString(1, 5, 1598);
 }
 
 // ========== 3. ЛОГИРОВАНИЕ ==========
 
 /**
- * Добавляет сообщение в глобальный лог
- * @param {string} message - сообщение для лога
- * @param {string} category - категория ('council', 'army', 'buildings', 'general')
+ * Добавляет сообщение в глобальный лог и обновляет UI
  */
 function addGlobalLog(message, category = 'general') {
     const dateStr = getCurrentDateString();
@@ -63,7 +57,7 @@ function addGlobalLog(message, category = 'general') {
         if (globalEventLog.length > 100) globalEventLog.pop();
     }
     
-    // Обновляем UI
+    // Обновляем основной UI
     const logDiv = document.getElementById('globalLogPanel');
     if (logDiv) {
         logDiv.innerHTML = `<div class="log-entry">${escapeHtml(logEntry)}</div>` + logDiv.innerHTML;
@@ -71,43 +65,32 @@ function addGlobalLog(message, category = 'general') {
     }
     
     // Дублируем в категорийные логи
-    if (category === 'council') {
-        const councilLog = document.getElementById('councilLogPanel');
-        if (councilLog) {
-            councilLog.innerHTML = `<div class="log-entry">${escapeHtml(logEntry)}</div>` + councilLog.innerHTML;
-            while (councilLog.children.length > 30) councilLog.removeChild(councilLog.lastChild);
-        }
-    }
+    const categoryMap = {
+        'council': 'councilLogPanel',
+        'army': 'armyLogPanel',
+        'buildings': 'buildingsLogPanel'
+    };
     
-    if (category === 'army') {
-        const armyLog = document.getElementById('armyLogPanel');
-        if (armyLog) {
-            armyLog.innerHTML = `<div class="log-entry">${escapeHtml(logEntry)}</div>` + armyLog.innerHTML;
-            while (armyLog.children.length > 30) armyLog.removeChild(armyLog.lastChild);
-        }
-    }
-    
-    if (category === 'buildings') {
-        const buildingsLog = document.getElementById('buildingsLogPanel');
-        if (buildingsLog) {
-            buildingsLog.innerHTML = `<div class="log-entry">${escapeHtml(logEntry)}</div>` + buildingsLog.innerHTML;
-            while (buildingsLog.children.length > 30) buildingsLog.removeChild(buildingsLog.lastChild);
+    const catId = categoryMap[category];
+    if (catId) {
+        const catLog = document.getElementById(catId);
+        if (catLog) {
+            catLog.innerHTML = `<div class="log-entry">${escapeHtml(logEntry)}</div>` + catLog.innerHTML;
+            while (catLog.children.length > 30) catLog.removeChild(catLog.lastChild);
         }
     }
     
     console.log(logEntry);
 }
 
-// ========== 4. HTML ЭКРАНИРОВАНИЕ ==========
+// ========== 4. HTML ЭКРАНИРОВАНИЕ И ФОРМАТИРОВАНИЕ ==========
 
 /**
  * Экранирует HTML-символы для защиты от XSS
- * @param {string} str - строка для экранирования
- * @returns {string}
  */
 function escapeHtml(str) {
     if (!str) return '';
-    return str
+    return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -115,12 +98,8 @@ function escapeHtml(str) {
         .replace(/'/g, '&#39;');
 }
 
-// ========== 5. ФОРМАТИРОВАНИЕ ЧИСЕЛ ==========
-
 /**
- * Форматирует число с разделителями тысяч
- * @param {number} num - число
- * @returns {string}
+ * Форматирует число с разделителями тысяч (оставлено на случай прямых вызовов)
  */
 function formatNumber(num) {
     if (num === undefined || num === null) return '0';
@@ -129,43 +108,49 @@ function formatNumber(num) {
 
 /**
  * Форматирует расстояние в километрах
- * @param {number} km - километры
- * @returns {string}
  */
 function formatDistance(km) {
+    if (km === undefined || km === null) return '0 км';
     return Math.floor(km).toLocaleString('ru-RU') + ' км';
 }
 
 /**
  * Форматирует время в пути в ходах
- * @param {number} turns - ходы
- * @returns {string}
  */
 function formatTurns(turns) {
+    if (turns === undefined || turns === null) return '0 ходов';
     return turns.toFixed(1) + ' ходов';
 }
 
-// ========== 6. ГЕОМЕТРИЧЕСКИЕ ФУНКЦИИ (ДЛЯ КАРТЫ) ==========
+/**
+ * Возвращает русское название типа поселения
+ */
+function getSettlementTypeLabel(type) {
+    const map = {
+        'city': 'Город',
+        'castle': 'Замок',
+        'village': 'Деревня',
+        'wooden_fort': 'Деревянный форт',
+        'stone_fort': 'Каменный форт'
+    };
+    return map[type] || type;
+}
+
+// ========== 5. ГЕОМЕТРИЧЕСКИЕ ФУНКЦИИ (ДЛЯ КАРТЫ) ==========
 
 /**
- * Преобразует пиксельные координаты в координаты Leaflet
- * @param {number} px - X координата в пикселях
- * @param {number} py - Y координата в пикселях
- * @returns {Array} [lat, lng]
+ * Преобразует пиксельные координаты карты в координаты Leaflet
  */
 function toLeafletCoords(px, py) {
-    const MAP_H = MAP_HEIGHT || 2588;
+    const MAP_H = (typeof MAP_HEIGHT !== 'undefined') ? MAP_HEIGHT : 2588;
     return [MAP_H - py, px];
 }
 
 /**
  * Вычисляет расстояние между двумя точками в километрах
- * @param {Object} p1 - точка с lat/lng
- * @param {Object} p2 - точка с lat/lng
- * @returns {number}
  */
 function distanceBetween(p1, p2) {
-    const KM_PER_PIXEL_KM = KM_PER_PIXEL || 1;
+    const KM_PER_PIXEL_KM = (typeof KM_PER_PIXEL !== 'undefined') ? KM_PER_PIXEL : 1;
     const dx = (p1.lng - p2.lng) * KM_PER_PIXEL_KM;
     const dy = (p1.lat - p2.lat) * KM_PER_PIXEL_KM;
     return Math.sqrt(dx * dx + dy * dy);
@@ -173,8 +158,6 @@ function distanceBetween(p1, p2) {
 
 /**
  * Вычисляет общее расстояние по массиву точек
- * @param {Array} points - массив точек с lat/lng
- * @returns {number}
  */
 function totalDistance(points) {
     let total = 0;
@@ -185,15 +168,12 @@ function totalDistance(points) {
 }
 
 /**
- * Вычисляет общее время в пути (ходы) без учёта зон
- * @param {Array} points - массив точек
- * @param {Array} segments - массив типов сегментов
- * @returns {number}
+ * Вычисляет общее время в пути (ходы)
+ * (Дубликат с constants.js, оставлен как fallback для map_routes.js)
  */
 function totalTurnsBasic(points, segments) {
     let total = 0;
-    // Полный список скоростей, синхронизированный с constants.js
-    const speeds = SPEEDS || {
+    const speeds = (typeof SPEEDS !== 'undefined') ? SPEEDS : {
         land: 210, dirt: 140, offroad: 105, forest: 70, mountain: 42,
         swamp: 35, horse: 315, bison: 245, naval: 400, wyvern: 700, orlan: 800
     };
@@ -205,12 +185,10 @@ function totalTurnsBasic(points, segments) {
     return total;
 }
 
-// ========== 7. БЕЗОПАСНОЕ ОБНОВЛЕНИЕ DOM ==========
+// ========== 6. БЕЗОПАСНОЕ ОБНОВЛЕНИЕ DOM ==========
 
 /**
  * Безопасно обновляет текст элемента
- * @param {string} id - ID элемента
- * @param {string|number} value - новое значение
  */
 function setElementText(id, value) {
     const el = document.getElementById(id);
@@ -221,72 +199,22 @@ function setElementText(id, value) {
 
 /**
  * Безопасно обновляет HTML элемента
- * @param {string} id - ID элемента
- * @param {string} html - новый HTML
  */
 function setElementHTML(id, html) {
     const el = document.getElementById(id);
-    if (el) {
-        el.innerHTML = html;
-    }
+    if (el) el.innerHTML = html;
 }
 
 /**
  * Показывает/скрывает элемент
- * @param {string} id - ID элемента
- * @param {boolean} show - показывать или скрывать
  */
 function setElementVisible(id, show) {
     const el = document.getElementById(id);
-    if (el) {
-        el.style.display = show ? 'block' : 'none';
-    }
-}
-
-// ========== 8. РАБОТА С LOCALSTORAGE ==========
-
-/**
- * Сохраняет данные в localStorage с проверкой
- * @param {string} key - ключ
- * @param {any} data - данные
- * @returns {boolean}
- */
-function saveToLocalStorage(key, data) {
-    try {
-        localStorage.setItem(key, JSON.stringify(data));
-        return true;
-    } catch (e) {
-        console.error(`Ошибка сохранения ${key}:`, e);
-        return false;
-    }
+    if (el) el.style.display = show ? 'block' : 'none';
 }
 
 /**
- * Загружает данные из localStorage
- * @param {string} key - ключ
- * @param {any} defaultValue - значение по умолчанию
- * @returns {any}
- */
-function loadFromLocalStorage(key, defaultValue = null) {
-    try {
-        const saved = localStorage.getItem(key);
-        if (saved) {
-            return JSON.parse(saved);
-        }
-    } catch (e) {
-        console.error(`Ошибка загрузки ${key}:`, e);
-    }
-    return defaultValue;
-}
-
-// ========== 9. ЗАГРУЗКА ИЗОБРАЖЕНИЙ С ЗАГЛУШКОЙ ==========
-
-/**
- * Создаёт img элемент с fallback на эмодзи
- * @param {string} src - путь к изображению
- * @param {string} alt - альтернативный текст
- * @param {string} fallbackEmoji - эмодзи-заглушка
- * @returns {HTMLImageElement}
+ * Создаёт img элемент с fallback на эмодзи при ошибке загрузки
  */
 function createImageWithFallback(src, alt = '', fallbackEmoji = '🖼️') {
     const img = document.createElement('img');
@@ -305,18 +233,40 @@ function createImageWithFallback(src, alt = '', fallbackEmoji = '🖼️') {
     return img;
 }
 
-// ========== 10. ЗАДЕРЖКА (ДЛЯ АНИМАЦИЙ) ==========
+// ========== 7. УТИЛИТЫ И LOCALSTORAGE ==========
 
 /**
- * Возвращает Promise с задержкой
- * @param {number} ms - миллисекунды
- * @returns {Promise}
+ * Сохраняет данные в localStorage
+ */
+function saveToLocalStorage(key, data) {
+    try {
+        localStorage.setItem(key, JSON.stringify(data));
+        return true;
+    } catch (e) {
+        console.error(`Ошибка сохранения ${key}:`, e);
+        return false;
+    }
+}
+
+/**
+ * Загружает данные из localStorage
+ */
+function loadFromLocalStorage(key, defaultValue = null) {
+    try {
+        const saved = localStorage.getItem(key);
+        if (saved) return JSON.parse(saved);
+    } catch (e) {
+        console.error(`Ошибка загрузки ${key}:`, e);
+    }
+    return defaultValue;
+}
+
+/**
+ * Возвращает Promise с задержкой (для анимаций)
  */
 function delay(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
-
-// ========== 11. РАБОТА С ИГРОВОЙ ДАТОЙ ==========
 
 /**
  * Загружает игровую дату из localStorage
@@ -334,7 +284,8 @@ function loadGameDate() {
                 peopleState.currentMonth = date.month;
                 peopleState.currentYear = date.year;
             }
-            updateGlobalDateDisplay();
+            // Вызываем функцию из turn.js (так как она перезаписывает нашу)
+            if (typeof updateGlobalDateDisplay === 'function') updateGlobalDateDisplay();
         } catch(e) { console.error("Ошибка загрузки даты:", e); }
     }
 }
@@ -353,76 +304,13 @@ function saveGameDate() {
             year: peopleState.currentYear
         };
     }
-    if (date) {
-        localStorage.setItem('game_date', JSON.stringify(date));
-    }
+    if (date) localStorage.setItem('game_date', JSON.stringify(date));
 }
 
-/**
- * Продвигает время на 1 ход
- */
-function advanceWeek() {
-    if (typeof GameState !== 'undefined') {
-        GameState.advanceTime();
-    } else if (typeof peopleState !== 'undefined') {
-        peopleState.currentWeek++;
-        if (peopleState.currentWeek > 4) {
-            peopleState.currentWeek = 1;
-            peopleState.currentMonth++;
-            if (peopleState.currentMonth > 12) {
-                peopleState.currentMonth = 1;
-                peopleState.currentYear++;
-            }
-        }
-    }
-    updateGlobalDateDisplay();
-    saveGameDate();
-}
+// ========== 8. ЭКСПОРТ ГЛОБАЛЬНЫХ СИНОНИМОВ ==========
 
-/**
- * Возвращает текущую дату в виде строки
- * @returns {string}
- */
-function getCurrentDateString() {
-    if (typeof GameState !== 'undefined') {
-        const time = GameState.getTime();
-        return getDateString(time.week, time.month, time.year);
-    } else if (typeof peopleState !== 'undefined') {
-        return getDateString(peopleState.currentWeek, peopleState.currentMonth, peopleState.currentYear);
-    }
-    return getDateString(1, 5, 1598);
-}
-
-/**
- * Обновляет отображение даты во всех элементах
- */
-function updateGlobalDateDisplay() {
-    const dateStr = getCurrentDateString();
-    const elements = ['globalDateDisplay', 'dateDisplay', 'globalDate'];
-    for (let id of elements) {
-        const el = document.getElementById(id);
-        if (el) el.innerText = dateStr;
-    }
-}
-
-// ========== 12. ЗАГЛУШКА ДЛЯ ГЛОБАЛЬНОЙ ШАПКИ ==========
-function renderGlobalHeader() {
-    // заглушка
-}
-
-function getSettlementTypeLabel(type) {
-    const map = {
-        'city': 'Город',
-        'castle': 'Замок',
-        'village': 'Деревня',
-        'wooden_fort': 'Деревянный форт',
-        'stone_fort': 'Каменный форт'
-    };
-    return map[type] || type;
-}
-
-// Глобальные синонимы для карты
+// Для совместимости с картой
 window.fmtDistance = formatDistance;
 window.fmtTurns = formatTurns;
 
-console.log("✅ helpers.js загружен — вспомогательные функции готовы");
+console.log("✅ helpers.js загружен — оптимизированная версия");
