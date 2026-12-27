@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гоблинские арбалетчики | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Гоблинские арбалетчики</h1>
+                <div class="lore-subtitle">Точечный удар по броне</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/goblin_crossbowmen.png" alt="Гоблинские арбалетчики">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>В сущности, гоблины бы могли стать лучниками, но в сравнении с лучниками-людьми они бесполезны. А вот арбалеты — это лучший вариант для них. Благодаря рычагу заряжания, гоблины могут натянуть арбалет, хоть и медленней людей, но могут сделать необходимый выстрел. Выучка арбалетчиков проста: встать в шеренгу, дать залп, отойти за спины мечников для перезарядки. Их присутствие на поле боя заставляет врага дважды подумать, прежде чем бросать в атаку свою лучшую броню.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила (ближний бой)</td><td>2</td></tr>
+                            <tr><td>Сила (дальний бой)</td><td>8</td></tr>
+                            <tr><td>Защита</td><td>5</td></tr>
+                            <tr><td>Боевой дух</td><td>5</td></tr>
+                            <tr><td>Цена найма</td><td>300 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>120 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>60 арбалетчиков</td></tr>
+                            <tr><td>Условие найма</td><td>Только для Лоялистов</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>2</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Есть пробитие»</strong><br>
+                            Гоблинские арбалетчики не годятся для подавления площадей или стрельбы по воздушным целям. Их задача — точечное уничтожение самой опасной цели на поле боя. Болты игнорируют <strong>2</strong> единицы защиты цели. Рыцарские латы и дварфийские щиты не дают привычной защиты.</p>
+                            <p>Из-за долгой перезарядки арбалетчики делают один залп и вынуждены отходить за линию пехоты. Если враг добежал до них раньше, чем они перезарядились — это резня. В ближнем бою, с короткими мечами и без щитов, они крайне уязвимы. Их сила в ближнем бою — всего 2, их не обучают сражаться в ближнем бою.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мясники Варсиса | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Мясники Варсиса</h1>
+                <div class="lore-subtitle">Рыцари по призванию, гроза разбойников по ремеслу</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/butchers_of_varsis.png" alt="Мясники Варсиса">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Орден Варсиса был основан после окончания войны за Окутан наиболее преданными этому богу последователями и просуществовал до настоящих дней. У ордена нет базы, это религиозные войска, постоянно странствующие по Царству в поисках битвы, мелкой стычки. Часто в одиночку. Но когда раскол стал неизбежен, последователи Варсиса, исказившие в своих умах его образ, восхваляли в благодарности своего бога, что он наконец подарил им долгожданную войну. Хотя Варсис даже и не понимал, за что ему такие благодарности. Они профессионалы в охоте на разбойников.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила (ближний бой)</td><td>10</td></tr>
+                            <tr><td>Сила броска (дальний бой)</td><td>2</td></tr>
+                            <tr><td>Защита</td><td>6</td></tr>
+                            <tr><td>Боевой дух</td><td>15</td></tr>
+                            <tr><td>Цена найма</td><td>700 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>450 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>30 воинов с топорами (по одному в каждую руку, и один метательный на поясе)</td></tr>
+                            <tr><td>Условие найма</td><td>Доступны только для Нейтральных провинций (Нейтралы и Проюрганцы). Можно нанять только 2 отряда.</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>3</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Да прольются реки крови!»</strong><br>
+                            Мясники Варсиса, так их называют окружающие, а сами они себя называют «Рыцарями», вспоминая прошлые подвиги своих предков. На деле они настоящая гроза разбойников. Законная добыча для жаждущих крови. На острях своих топоров они специально делают зазубрины, чтобы рвать плоть своих врагов на куски. В бою с ними любое войско получит максимум раненых. Они, конечно, могут убивать, но их цель — достигать максимума. Они прорываются, ранят своими атаками настолько много врагов, насколько это возможно, добивают тех, кто слег.</p>
+                            <p>Их очень мало, но моральный урон боевому духу такие бойцы наносят весьма высокий. Поэтому их используют как арьергард, отряд поддержки и для засад.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

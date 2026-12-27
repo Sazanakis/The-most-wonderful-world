@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рейнджеры | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Рейнджеры</h1>
+                <div class="lore-subtitle">Мастера лесных засад и ночных атак</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/rangers.png" alt="Рейнджеры">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Эти бойцы не просто разведчики, это рейнджеры. Они способны месяцами жить в лесу, умеют выследить любую дичь, а передвигаются неслышно и невидимо, словно тени. Кроме того, они мастера ночных атак. Ответные подразделения армии на засадную тактику кланов Оку. Но и на поле боя они могут быть полезны. Вооружены они обычно парными короткими мечами, а за спиной на ремнях закреплено два метательных пиллума (дротика).</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила (ближний бой)</td><td>5</td></tr>
+                            <tr><td>Сила (дальний бой, пиллумы)</td><td>8</td></tr>
+                            <tr><td>Защита</td><td>9</td></tr>
+                            <tr><td>Боевой дух</td><td>10</td></tr>
+                            <tr><td>Цена найма</td><td>400 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>300 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>90 воинов</td></tr>
+                            <tr><td>Условие найма</td><td>Доступны для лоялистов, нейтралов и проюрганцев</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>2</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Камуфляж и внезапность»</strong><br>
+                            Метатели копий не могут похвастаться дальностью луков или пробивной силой арбалетов, но они выполняют другую задачу — наносят превентивный урон и ломают вражеский строй до того, как тот успеет сформироваться.</p>
+                            <ul>
+                                <li><strong>Лесная засада:</strong> В лесной местности рейнджеры получают <strong>+3</strong> к силе дальнего боя (пиллумы) в первом раунде атаки, имитируя эффект неожиданного удара из укрытия. Враг не успевает поднять щиты или сомкнуть ряды.</li>
+                                <li><strong>Быстрое сближение:</strong> После броска пиллумов рейнджеры немедленно атакуют в ближнем бою, не давая врагу перегруппироваться. Противник, попавший под обстрел, получает штраф <strong>−2</strong> к боевому духу на этот раунд.</li>
+                                <li><strong>Лёгкая броня:</strong> Для сохранения скрытности они носят только лёгкие кожаные доспехи и знаменитые тёмно-синие или тёмно-зелёные плащи с капюшонами, скрывающие лица. Это делает их уязвимыми в затяжном ближнем бою против тяжёлой пехоты.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

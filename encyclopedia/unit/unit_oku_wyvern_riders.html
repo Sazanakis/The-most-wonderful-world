@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Налетчики на вивернах | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Налетчики на вивернах</h1>
+                <div class="lore-subtitle">Гроза с небес</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/wyvern_raiders.png" alt="Налетчики на вивернах">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Виверны — в умелых руках оку они стали грозным оружием. Первыми приручив этих созданий, кланы Даё использовали их для внезапных атак с воздуха, разведки и деморализации врага.</p>
+                        <p>Только лучшие из мураев могут стать наездниками, сидящими в седле на шее виверны. Управляют зверем с помощью кожаных поводьев и шпор. В бою виверна бьёт хвостом, кусает и царапает когтями, а наездник обрушивает на врага удары пикой или град стрел.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила</td><td>15</td></tr>
+                            <tr><td>Сила в дальнем бою (если всадник использует лук)</td><td>4</td></tr>
+                            <tr><td>Защита</td><td>5</td></tr>
+                            <tr><td>Боевой дух</td><td>10</td></tr>
+                            <tr><td>Цена найма</td><td>900 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>500 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>5 наездников</td></tr>
+                            <tr><td>Условие найма</td><td>Доступны только для кланов Даё. Можно нанять не более 2 отрядов (редкие и трудные в обучении существа)</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>4</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Ужас с небес»</strong><br>
+                            При атаке на наземные войска виверны издают терзающие слух вопли, и враг получает штраф к боевому духу <strong>−5</strong> (паника). Однако, если у противника есть лучники или арбалетчики, они получают <strong>+4</strong> к силе против виверн (легко прострелить крылья). В ближнем бою, если всадника не убили, виверна наносит максимальный ущерб <strong>+5</strong> к силе урона при приземлении. Если всадник погиб, виверна дерётся недолго: ей никто не отдаёт команды, и от боли она просто может улететь. В дождь или сильный ветер виверны не летают (не могут быть использованы).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

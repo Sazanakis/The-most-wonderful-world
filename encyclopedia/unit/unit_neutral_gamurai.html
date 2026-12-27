@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вульфины Гамураи | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Вульфины Гамураи</h1>
+                <div class="lore-subtitle">«Гайдзин мураи» — звери на службе лордов</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/gamurai.png" alt="Вульфины Гамураи">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Единственные не-оку, получившие возможность стать мураем, были вульфины, жившие долгое время на Окутане, после переселения и побега с Юрганской земли. Их стали называть гамураи — от словосочетания «гайдзин мурай». Когда война за Окутан закончилась, Максимилиан не стал трогать вульфинов, а позволил им жить дальше на тех же землях и сохранять титулы. Недаром в Совете регентов аж 2 вульфина.</p>
+                        <p>Многие общины вульфинов находятся в землях нейтральных провинций, и поэтому в столь неспокойное время они решили вступить в армию местных лордов, дабы улучшить положение своих сородичей в меняющейся реальности..</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила</td><td>14</td></tr>
+                            <tr><td>Защита</td><td>9</td></tr>
+                            <tr><td>Боевой дух</td><td>10</td></tr>
+                            <tr><td>Цена найма</td><td>650 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>350 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>90 воинов вульфинов</td></tr>
+                            <tr><td>Условие найма</td><td>Отряд доступный только Нейтральных провинций</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>3</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Сила зверя»</strong><br>
+                            Гамураи используют ту же экипировку, что и Мураи Оку — катаны, нагинаты, нодати. Но они не люди и не Оку. Их инстинкты куда более обострены, а кожа дополнительно защищена густым мехом.</p>
+                            <ul>
+                                <li><strong>Звериная стойкость:</strong> В открытом бою их Защита считается на 1 единицу выше (итого 10). Мех и звериная шкура гасят скользящие удары, которые для обычного воина были бы раной.</li>
+                                <li><strong>Ярость зверя:</strong> В критический момент, если битва идёт плохо, вульфины могут впасть в боевую ярость. Их Сила возрастает на <strong>+3</strong> (до 17), но Защита падает на <strong>–2</strong> (до 7). Они атакуют без оглядки на собственную безопасность.</li>
+                                <li><strong>Социальный аспект:</strong> Присутствие Гамураев в армии, где есть обычные люди, может вызывать напряжение. С другой стороны, они — живое доказательство того, что даже зверолюди могут быть благородными воинами.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

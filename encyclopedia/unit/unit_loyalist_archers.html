@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лучники | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Лучники</h1>
+                <div class="lore-subtitle">Меткие стрелки и добытчики</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/archers.png" alt="Лучники">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Лучники нужны на любой войне. Это по опыту знают все, от мирян до лордов. Дальновидные отцы из простолюдинов приучают сыновей и даже дочерей, помимо работы на поле, к стрельбе из лука. Ведь кто знает, случись новая война, и сын на военные заработки сумеет прокормить всю семью. А даже если не придется воевать, то в лесах лорда всегда найдется добыча для меткой стрельбы браконьера.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила (ближний бой)</td><td>4</td></tr>
+                            <tr><td>Сила (дальний бой)</td><td>5</td></tr>
+                            <tr><td>Защита</td><td>6</td></tr>
+                            <tr><td>Боевой дух</td><td>4</td></tr>
+                            <tr><td>Цена найма</td><td>200 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>100 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>50 лучников</td></tr>
+                            <tr><td>Условие найма</td><td>Можно нанять только 1 отряд за ход.</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>1</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Против воздушных целей»</strong><br>
+                            Научиться стрелять из лука всегда сложнее, чем из арбалета. Однако если арбалетчики хороши в прямом столкновении, то лучники хорошо себя показывают в дальнобойном бою. Лучники куда эффективнее в скорострельности и против воздушных целей, поэтому ни в рядах Даё, ни среди лордов Юргана не произошло полного перехода на арбалеты. Ведь иногда пробивная способность — это не главное. Хороший лучник должен быстро бегать и много стрелять, ведь дальность его стрел позволяет преодолеть страх перед монстрами, а арбалетчик вынужден быть куда ближе к смерти, чтобы попасть наверняка в цель.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

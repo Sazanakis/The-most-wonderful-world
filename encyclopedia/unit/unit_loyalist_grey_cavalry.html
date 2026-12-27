@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Серая кавалерия | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Серая кавалерия</h1>
+                <div class="lore-subtitle">Быстрые как ветер стрелки</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА: картинка слева — текст — картинка справа -->
+                <div class="unit-detail-layout" style="display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap;">
+                    
+                    <!-- Левая колонка: Картинка (мужчина) -->
+                    <div class="unit-detail-image" style="flex: 0 0 220px; max-width: 220px;">
+                        <img src="../../icons/gray_cavalry.png" alt="Мужчина серой кавалерии">
+                    </div>
+                    
+                    <!-- Центральная колонка: Текст -->
+                    <div class="unit-detail-text" style="flex: 1 1 320px; min-width: 0;">
+                        <p><strong>Принадлежность:</strong> Лоялисты и Нейтралы.<br>
+                        <strong>Тип:</strong> Лёгкая кавалерия дальнего боя.<br>
+                        <strong>Состав отряда:</strong> 50 всадников (мужчины и женщины)</p>
+
+                        <p>Это потомки людей и эльфов, для которых седло стало вторым домом. От эльфийских предков им достались острое зрение и нечеловеческая меткость, от людей выносливость и неприхотливость. Они не гнушаются наниматься к тем, кто платит, но чаще всего служат лоялистам и нейтралам, охраняя дороги, границы и торговые тракты.</p>
+                        <p>Их главное оружие — лук, из которого они стреляют прямо с седла, не сбавляя галопа. Вблизи они слабее, но редко позволяют себя догнать. Это не ударная кавалерия, а быстрые, как ветер, стрелки, что кружат вокруг врага и осыпают его стрелами.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила (ближний бой)</td><td>4</td></tr>
+                            <tr><td>Сила (дальний бой)</td><td>8</td></tr>
+                            <tr><td>Защита</td><td>5</td></tr>
+                            <tr><td>Боевой дух</td><td>7</td></tr>
+                            <tr><td>Цена найма</td><td>500 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>250 монет</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>1</td></tr>
+                            <tr><td>Лимит</td><td>3 отряда (2 отряда на отряды женщин)</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Стрела с седла»</strong><br>
+                            Серая кавалерия не стоит на месте, они бьют в движении, превращая бой в танец на копытах.</p>
+                            <ul>
+                                <li><strong>Круг смерти:</strong> Всадники умеют окружать цель, осыпая её стрелами со всех сторон. Вражеский отряд, попавший в такое окружение, получает штраф <strong>−2</strong> к Защите.</li>
+                                <li><strong>Отступление тоже атака:</strong> Всадники при отступлении ловко стреляют из лука из-за спины, поэтому не стоит преследовать такой отряд.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Правая колонка: Картинка (женщина) -->
+                    <div class="unit-detail-image" style="flex: 0 0 220px; max-width: 220px;">
+                        <img src="../../icons/gray_cavalry_female.png" alt="Женщина серой кавалерии">
+                    </div>
+
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

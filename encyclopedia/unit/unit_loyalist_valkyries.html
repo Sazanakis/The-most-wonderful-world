@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Валькирии | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Валькирии</h1>
+                <div class="lore-subtitle">Песнь войны в тяжёлой броне</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/valkyries.png" alt="Валькирии">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Женщины-воительницы, прекрасные, грациозные, в тяжёлой броне, несут смерть врагам на поле боя. Женщине людей нужно много тренироваться, чтобы носить тяжёлые доспехи наравне с мужчинами. Но результат себя оправдывает.</p>
+                        <p>Валькирии — это не тот отряд воительниц, которых можно поставить в первые ряды. Они в первую очередь отряд поддержки. Они поют песнь войны, в словах которой заточена магия голоса, поддерживающая и вдохновляющая своих и ввергающая в уныние врага. А когда нужно, обнажают свои двуручные мечи и мчатся в бой.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила</td><td>14</td></tr>
+                            <tr><td>Защита</td><td>8</td></tr>
+                            <tr><td>Боевой дух</td><td>10</td></tr>
+                            <tr><td>Цена найма</td><td>888 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>300 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>88 воительниц</td></tr>
+                            <tr><td>Условие найма</td><td>Юнит доступный только Лоялистам. Можно нанять только 2 отряда</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>3</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Песнь войны»</strong><br>
+                            Песнь войны — это не аллегория. Валькирии и правда поют песню. Взявшись за руку и сформировав кольцо, они поют нежным и вдохновляющим голосом. Им не нужно кричать, не нужно трубить в горны, их голоса сквозь звон железа, крики раненых и стоны умирающих неизбежно донесутся до союзников. Песня поётся недолго, но её сила поднимает боевой дух союзников на <strong>5</strong> единиц, а дух врага падает на <strong>3</strong> единицы (на 1 ход для ВПП сегмента, на 1 час в ролевом, если игрок за Валькирию).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

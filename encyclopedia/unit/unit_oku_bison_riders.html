@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бизоньи всадники | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Бизоньи всадники</h1>
+                <div class="lore-subtitle">Живой таран Окутана</div>
+
+                <div class="lore-quote">
+                    «Бизон не повернёт, пока не сломает хребет врагу. Но если враг увернулся — всадник уже мёртв».
+                    <cite>— старая пословица оку</cite>
+                </div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/bison_riders.png" alt="Бизоньи всадники">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Когда на земли Окутана пришли люди, они привели с собой лошадей — быстрых, но непривычных для лесов и болот полуострова. Оку же издавна использовали бизонов — могучих и медлительных, но невероятно выносливых зверей.</p>
+                        <p>Бизоньи всадники — это не просто кавалерия. Это живой таран, который сметает пехотные порядки, но почти не способен к манёвру и легко становится жертвой фланговых атак и лучников.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила (ближний бой)</td><td>12</td></tr>
+                            <tr><td>Защита</td><td>10</td></tr>
+                            <tr><td>Боевой дух</td><td>10</td></tr>
+                            <tr><td>Цена найма</td><td>650 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>350 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>50 всадников на бизонах</td></tr>
+                            <tr><td>Условие найма</td><td>Доступны только для кланов Даё. Можно нанять не более 3 отрядов (бизонов трудно содержать и обучать)</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>4</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Сокрушительный натиск»</strong><br>
+                            Бизоньи всадники не умеют быстро перестраиваться и атаковать фланги. Зато их прямая лобовая атака на пехоту (не на пикинёров) наносит дополнительный урон: сила повышается на <strong>+4</strong> в первом раунде боя. Однако против строя пик (фаланги, копейщиков) они получают штраф к защите <strong>−4</strong>, а их атака теряет бонус. После первого раунда боя (если битва затягивается) сила возвращается к базовым 12.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

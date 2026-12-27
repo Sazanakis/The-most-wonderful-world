@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мечники | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Мечники</h1>
+                <div class="lore-subtitle">Хребет людских армий</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/swordsmen.png" alt="Мечники">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Мечники — это хребет людских армий. В отличие от ополченцев, для которых война — временное призвание, мечники посвятили свою жизнь военному ремеслу. Это уже не новобранцы, а закалённые в боях ветераны или прошедшие долгую подготовку воины. Их сила — в дисциплине, тяжёлых доспехах и умении держать строй. Высокая защита достигается за счёт крепких железных щитов и кольчуг, а в атаке они способны потягаться даже с элитой. Однако их боевой дух не идеален — против по-настоящему чудовищной силы или магии они могут дрогнуть..</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила</td><td>12</td></tr>
+                            <tr><td>Защита</td><td>9</td></tr>
+                            <tr><td>Боевой дух</td><td>7</td></tr>
+                            <tr><td>Цена найма</td><td>400 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>200 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>100 воинов</td></tr>
+                            <tr><td>Условие найма</td><td>Юнит доступный только людских фракций.</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>2</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Поднять знамёна!»</strong><br>
+                            Рекруты-мечники, несмотря на то, что звучат так, словно это «зелень», на самом деле чаще всего наполовину состоят из бывших ополченцев, повидавших службу и, возможно, войну. Однако и хватает новичков, поэтому это не самый сбалансированный род войск, но по сути они второй эшелон армии, многочисленные, но уступающие в силе рыцарям. Высокая защита достигается за счёт крепких железных щитов, а силой в бою они могут даже выступить против самураев. Но рекрутами они называются не просто так, боевой дух у них не выдающийся, и их могут подавить чистой силой.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

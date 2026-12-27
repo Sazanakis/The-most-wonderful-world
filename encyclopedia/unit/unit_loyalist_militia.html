@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ополчение люди | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Ополчение люди</h1>
+                <div class="lore-subtitle">Основа гарнизонов и щит поселений</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/militia.png" alt="Ополчение люди">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Ополчение призывается в двух случаях: когда враг топчет ваши земли и вам нужна срочная армия для обороны, и когда вам нужно обеспечить безопасность поселений в отсутствие армии.</p>
+                        <p>Чаще всего гарнизон города состоит из непрофессионального ополчения, в то время как регулярные воины стоят гарнизоном замков, патрулируют дороги и сражаются.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила (ближний бой)</td><td>7</td></tr>
+                            <tr><td>Защита</td><td>7</td></tr>
+                            <tr><td>Боевой дух</td><td>6</td></tr>
+                            <tr><td>Цена найма</td><td>250 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>150 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>150 ополченцев</td></tr>
+                            <tr><td>Условие найма</td><td>Доступны для всех фракций, любой расы, если они оседлые</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>1</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Выжить»</strong><br>
+                            Попасть в отряды ополчения, набираемые лордом, — большая удача для селянина. Их и кормят, и одевают, да и монета может перепасть. В мирное время ополчение используется для подавления частых крестьянских восстаний и временного гарнизона, иногда для патрулей, а во время войны эти отряды составляют основу пехоты.</p>
+                            <p>Хотя их внешний вид не назовешь грозным, ополченцы — умелые бойцы, знающие, как сохранить свои жизни в жаркой схватке. Поняв, что шансов на победу нет, ополченцы сбегут со своих позиций.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

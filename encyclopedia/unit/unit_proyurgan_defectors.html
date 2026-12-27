@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дефекторы | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Дефекторы</h1>
+                <div class="lore-subtitle">Юрганские алебардисты под чужими знамёнами</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/defectors.png" alt="Дефекторы">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Эти воины были присланы с Империи Юрган в качестве поддержки своим ставленникам. Переодевшись в доспехи местных лордов, они горды сражаются во имя империи. Они видели много битв, не понаслышке знакомы с тактикой и дисциплиной. Сила атаки алебардистов стоит особого внимания, да и это лучший вариант для защиты от конницы, доступный перебежчикам.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила</td><td>10</td></tr>
+                            <tr><td>Защита</td><td>7</td></tr>
+                            <tr><td>Боевой дух</td><td>10</td></tr>
+                            <tr><td>Цена найма</td><td>100 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>350 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>100 воинов</td></tr>
+                            <tr><td>Условие найма</td><td>Юнит доступный только Проюрганцев. Доступно для найма единовременно только 4 отряда</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>3</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Во славу»</strong><br>
+                            Военная ставка Империи посчитала, что в Хелоне всё ещё жива старая тактика Юргана. Поэтому отряды дефекторов, умело держащих строй против тяжёлой пехоты и кавалерии, станут неприятным сюрпризом для местных лордов, привыкших воевать друг с другом.</p>
+                            <ul>
+                                <li><strong>Универсальность:</strong> Алебарда — оружие, испытанное имперцами в южных конфликтах. Дефекторы получают <strong>+2</strong> к Силе против кавалерии.</li>
+                                <li><strong>Дисциплина:</strong> Получают <strong>+1</strong> к боевому духу, если в армии присутствует другой отряд Проюрганцев. Они сражаются плечом к плечу с соплеменниками.</li>
+                                <li><strong>Маскировка:</strong> До первого боя враг не знает, что это юрганские ветераны. Однако риск раскрытия есть, что может вызвать вопросы к лорду, ведущему их в бой.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

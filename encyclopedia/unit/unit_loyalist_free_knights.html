@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>"Вольные" рыцари | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>"Вольные" рыцари</h1>
+                <div class="lore-subtitle">Сыновья знатных родов в поисках славы</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/free_knights.png" alt='"Вольные" рыцари'>
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Младшим сыновьям знатных родов не достается ничего, кроме титула и права носить герб. На большие деньги или на земли рассчитывать не приходится. Вот и проводят "Вольные" сыновья свою жизнь, в роли рыцарей, занимаясь тем, чему их учили с детства — сражаясь.</p>
+                        <p>Они принимают участие во всех войнах и стычках, нанимаясь в различные армии. Не наёмники, но и не обязанные служить одному господину до конца своих дней. Награда за службу — единственный способ получить вожделенные земли и титул малых феодов.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила</td><td>10</td></tr>
+                            <tr><td>Защита</td><td>9</td></tr>
+                            <tr><td>Боевой дух</td><td>13</td></tr>
+                            <tr><td>Цена найма</td><td>600 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>300 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>80 всадников</td></tr>
+                            <tr><td>Условие найма</td><td>Доступны только для Лоялистов и Нейтралов. Можно нанять не более 5 отрядов</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>3</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Импульсивная "молодежь"»</strong><br>
+                            Дворянские отпрыски видят возможность прославиться, отличиться в бою и, не думая, могут напасть без приказа. Возможно, только внушающий страх и харизматичный лидер, ведущий армию, заставит их подумать, прежде чем действовать. Вольные рыцари — это не тяжелая кавалерия, хоть они и в латах, но лошади защищены по-минимуму, чтобы те могли легче преодолевать сложные рельефы местности.</p>
+                            <p><strong>Натиск кавалерии рыцарей может быть губительным.</strong> Рыцари прошивают строй пехоты, а оказавшись в тылу, если их никто не остановит, возвращаются, нанося удар в спину вражеского строя. <strong>+7</strong> к силе при натиске.</p>
+                            <p>В бою они участвуют преимущественно для фланговых ударов, иногда спешиваются, вступая в бой как пехота. В этом случае их защита увеличивается на <strong>1</strong> единицу (так как слабость в лице незащищенных лошадей исчезает).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

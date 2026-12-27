@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пикинёры | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Пикинёры</h1>
+                <div class="lore-subtitle">Стена смертников</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/pikemen.png" alt="Пикинёры">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>В пикинёры набирают тех ополченцев, кто особенно лёгок на подъём. Им выдают пики и щиты, в дополнение каждый боец отряда получает кожаную или кольчужную броню. Пикинёры способны постоять за себя, в придачу им дают короткие мечи или кинжалы. Пикинёры — это род войск, который то исчезает, то возрождается. Их эффективность раскрывается только в плотном строю против легко вооруженной пехоты и кавалерии.</p>
+                        <p>В землях Окутана многие провинции просто перестали их содержать, но провинции лоялистов из-за близости к кланам даё решили, что пикинёры — это единственное, что может остановить прямой натиск бизонов. А ещё пикинёры — это контр-аргумент против асигару-пикинёров оку. Лишь тщательная выучка делает их лучше, чем асигару.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила (ближний бой)</td><td>8</td></tr>
+                            <tr><td>Защита</td><td>7</td></tr>
+                            <tr><td>Боевой дух</td><td>9</td></tr>
+                            <tr><td>Цена найма</td><td>300 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>190 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>100 пикинёров</td></tr>
+                            <tr><td>Условие найма</td><td>Доступны только для Лоялистов</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>2</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Стена смертников»</strong><br>
+                            Главная задача пикинёров — выстоять там, где никто другой не сможет. Их призвание — остановить натиск бизонов и тяжёлой конницы.</p>
+                            <ul>
+                                <li><strong>Приём против кавалерии:</strong> При построении в плотную фалангу и ожидании атаки (без движения) их Сила против кавалерии возрастает на <strong>+6</strong> (до 14). Они упирают пики в землю, создавая непроходимую стену.</li>
+                                <li><strong>Удержание позиции:</strong> Если враг атакует их позицию в лоб, их Защита увеличивается на <strong>1</strong> (до 8). Они стоят насмерть, прикрывая отступление или дожидаясь подкреплений.</li>
+                                <li><strong>Слабость:</strong> Медлительны и уязвимы для фланговых атак и массированного обстрела лучниками.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>

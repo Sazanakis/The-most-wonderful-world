@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Асигару пикинёры | Армии Анакии</title>
+    <link rel="stylesheet" href="../css/lore.css">
+</head>
+<body>
+
+    <div class="lore-layout">
+        
+        <!-- Боковое меню -->
+        <aside class="lore-sidebar">
+            <div class="sidebar-title">Анакия</div>
+            <nav class="lore-nav">
+                <a href="../index.html">Главная</a>
+                <a href="../lore/cosmology.html">Мифология, Вера и Магия</a>
+                <a href="../lore/timeline.html">Летопись Окутана</a>
+                <a href="../lore/geography.html">География и Государства</a>
+                <a href="../lore/races.html">Расы и Народы</a>
+                <a href="../lore/factions.html">Фракции и Политика</a>
+                <a href="../lore/armies.html" class="active">Армии и Юниты</a>
+                <a href="../lore/organizations.html">Организации</a>
+                <a href="#" class="dev-link">Приложения</a>
+            </nav>
+        </aside>
+
+        <!-- Основная область -->
+        <main class="lore-main">
+            <article class="lore-article">
+                
+                <!-- Кнопка возврата -->
+                <div class="back-btn-container">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+                <h1>Асигару пикинёры</h1>
+                <div class="lore-subtitle">Фаланга гайдзинов на службе Даё</div>
+
+                <!-- ДЕТАЛЬНЫЙ ВИД ЮНИТА -->
+                <div class="unit-detail-layout">
+                    
+                    <!-- Левая колонка: Картинка -->
+                    <div class="unit-detail-image">
+                        <img src="../../icons/Gajins_Ashigaru_pic.png" alt="Асигару пикинёры">
+                    </div>
+                    
+                    <!-- Правая колонка: Текст -->
+                    <div class="unit-detail-text">
+                        <p>Люди — это ещё один ресурс на службе кланов Даё. Конечно, все оку понимают, что от людей уже никуда деваться. Они стали частью общества, и с ними надо было что-то делать. Так появились новые асигару — набранные из гайдзинов-чужаков. Люди выше и сильнее гоблинов, поэтому вместо обычного копья им дали пики и щиты, чтобы иметь хоть какую-то защиту.</p>
+                        <p>Используя фалангу пикинёров — одно из традиционных построений юрганцев, — даё умело интегрировали тактику боя заклятых врагов.</p>
+
+                        <h3>Характеристики</h3>
+                        <table class="unit-stats-table">
+                            <tr><th>Параметр</th><th>Значение</th></tr>
+                            <tr><td>Сила (ближний бой)</td><td>6</td></tr>
+                            <tr><td>Защита</td><td>7</td></tr>
+                            <tr><td>Боевой дух</td><td>6</td></tr>
+                            <tr><td>Цена найма</td><td>300 монет</td></tr>
+                            <tr><td>Цена содержания</td><td>170 монет</td></tr>
+                            <tr><td>Состав отряда</td><td>100 асигару пикинёров</td></tr>
+                            <tr><td>Условие найма</td><td>Доступны только для кланов Даё (как южных сторонников независимости, так и тех, что среди лоялистов)</td></tr>
+                            <tr><td>Время найма (ходов)</td><td>2</td></tr>
+                        </table>
+
+                        <div class="special-effect-box">
+                            <h4>Особый эффект</h4>
+                            <p><strong>«Строй пик»</strong><br>
+                            Главная слабость кланов Даё — это отсутствие кавалерии. Лошадей в земли Окутана привели люди, а сами Оку используют бизонов. Но наездники на быках медлительные, а ударная мощь кавалерии сокрушительна. Пикинёры стали отличным решением против лобового натиска всадников и лёгкой многочисленной пехоты врага. Построение фалангой прибавляет к силе ближнего боя <strong>+4</strong> единицы. Однако такой строй весьма уязвим с флангов и летящих стрел.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lore-divider"></div>
+                
+                <!-- Кнопка возврата внизу -->
+                <div class="back-btn-container" style="text-align: center; margin-top: 30px;">
+                    <a href="../lore/armies.html" class="back-btn">Вернуться к Армиям</a>
+                </div>
+
+            </article>
+        </main>
+    </div>
+
+    <!-- Модалка заглушка -->
+    <div class="dev-modal-overlay" id="devModal">
+        <div class="dev-modal-content">
+            <span class="dev-modal-icon">📜</span>
+            <h2>Свиток еще пишется</h2>
+            <p>Этот раздел энциклопедии пока находится в разработке.</p>
+            <button class="dev-modal-close" onclick="closeModal()">Понятно</button>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('devModal');
+        document.querySelectorAll('.dev-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                modal.classList.add('active');
+            });
+        });
+        function closeModal() { modal.classList.remove('active'); }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>
